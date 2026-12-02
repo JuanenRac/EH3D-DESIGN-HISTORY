@@ -321,4 +321,50 @@ mod tests {
         assert_eq!(err.lines().count(), 1, "{err}");
         assert!(err.contains("forged"), "{err}");
     }
+
+    #[test]
+    fn a_settings_file_and_a_history_saved_with_a_byte_order_mark_are_read() {
+        let work = tempfile::tempdir().unwrap();
+        let file = work.path().join("a.json");
+        let cfg = work.path().join("c.cfg");
+        fs::write(&file, format!("\u{feff}{}", history(true))).unwrap();
+        fs::write(&cfg, "\u{feff}max_entries = 100\n").unwrap();
+        let (file, cfg) = (file.to_str().unwrap(), cfg.to_str().unwrap());
+        assert_eq!(call(&["check", file]).0, 0);
+        assert_eq!(call(&["--config", cfg, "check", file]).0, 0);
+        assert_eq!(call(&["--config", cfg, "compare", file, file]).0, 0);
+    }
+
+    #[test]
+    fn a_directory_and_a_file_that_is_not_text_exit_2_with_one_line() {
+        let work = tempfile::tempdir().unwrap();
+        let binary = work.path().join("binary.json");
+        fs::write(&binary, [0xff_u8, 0xfe, 0x00, 0x7b]).unwrap();
+        let folder = work.path().to_str().unwrap();
+        let binary = binary.to_str().unwrap();
+        for list in [
+            vec!["check", folder],
+            vec!["log", binary],
+            vec!["compare", folder, binary],
+            vec!["--config", binary, "check", binary],
+            vec!["--config", folder, "log", binary],
+        ] {
+            let (code, out, err) = call(&list);
+            assert_eq!(code, 2, "{list:?} {out}");
+            assert!(err.starts_with("error: "), "{err}");
+            assert_eq!(err.lines().count(), 1, "{err}");
+        }
+    }
+
+    #[test]
+    fn the_log_of_an_empty_history_is_empty_and_the_check_says_zero_operations() {
+        let work = tempfile::tempdir().unwrap();
+        let empty = work.path().join("empty.json");
+        fs::write(&empty, "{}").unwrap();
+        let empty = empty.to_str().unwrap();
+        assert_eq!(call(&["log", empty]), (0, String::new(), String::new()));
+        let (code, out, _) = call(&["check", empty]);
+        assert_eq!((code, out.as_str()), (0, "# 0 operations, 0 findings\n"));
+        assert_eq!(call(&["compare", empty, empty]).1, "common 0\n");
+    }
 }

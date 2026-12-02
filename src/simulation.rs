@@ -379,4 +379,52 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn recovering_a_recovered_history_loses_nothing_more() {
+        let config = Config::default();
+        let original = twin(5).history(60);
+        let mut rng = SimRng::new(3);
+        for round in 0..100 {
+            let mut broken = original.clone();
+            let at = rng.below(broken.entries.len() as u64) as usize;
+            broken.entries[at].summary.push('?');
+            let (once, lost) = recover(&broken, &config);
+            let (twice, lost_again) = recover(&once, &config);
+            assert_eq!(once, twice, "round {round}");
+            assert_eq!(lost_again, 0, "round {round}");
+            assert!(lost >= 1, "round {round}");
+        }
+    }
+
+    #[test]
+    fn the_generator_works_from_every_corner_of_the_seed_and_stays_below_the_bound() {
+        for seed in [0, 1, u64::MAX, u64::MAX - 1, 1 << 63] {
+            let mut rng = SimRng::new(seed);
+            for bound in [1, 2, 3, 10, 1000, u64::MAX] {
+                for _ in 0..50 {
+                    assert!(rng.below(bound) < bound, "{seed} {bound}");
+                }
+            }
+            let h = twin(seed).history(30);
+            assert_eq!(h.entries.len(), 30);
+            assert!(codes(&h).is_empty(), "seed {seed}");
+        }
+    }
+
+    #[test]
+    fn a_twin_that_goes_on_from_a_history_with_nothing_alive_starts_by_creating() {
+        let config = Config::default();
+        let mut h = History::default();
+        h.append("object-created", "obj-0001", "", None, None)
+            .unwrap();
+        h.append("object-deleted", "obj-0001", "", None, None)
+            .unwrap();
+        let mut twin = DesignerTwin::resume(9, config.clone(), &h);
+        twin.run(&mut h, 1);
+        assert_eq!(h.entries[2].kind, "object-created");
+        assert!(h.check(&config).is_empty());
+        twin.run(&mut h, 50);
+        assert!(h.check(&config).is_empty());
+    }
 }

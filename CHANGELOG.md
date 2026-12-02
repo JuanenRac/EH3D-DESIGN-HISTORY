@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A settings file saved with a byte order mark is read:** editors of Windows put the mark at the start of a UTF-8 file and the first line was refused as an unknown key. A history saved that way was already read.
+- **12 more tests** of the Rust code: the settings with a byte order mark and the numbers and kinds they refuse, the search by halving with a condition that goes bad and good again, a kind written with another case or a space, an object deleted, created and deleted again, the order of the findings, recovering a recovered history, the generator from every corner of the seed, a twin that goes on from a history with nothing alive, and a directory, a file that is not text and an empty history in the command line.
+
 ## [0.0.6] - A name read from a file can no longer forge a line of the output
 
 - **A name read from a file can no longer forge a line of the output:** line breaks and control characters in the error messages (and Unicode line separators anywhere in the output) are printed as spaces. What is compared, hashed and the exit codes do not change.
