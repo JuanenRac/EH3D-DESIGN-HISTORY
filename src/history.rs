@@ -801,4 +801,83 @@ mod tests {
         assert_eq!(found.map(|e| e.seq), Some(700));
         assert!(asked.get() <= 12, "{}", asked.get());
     }
+
+    #[test]
+    fn the_halving_with_a_condition_that_is_not_monotonic_ends_on_an_operation_that_is_bad() {
+        let mut h = History::default();
+        for n in 0..64 {
+            h.append("component-moved", &format!("c{n}"), "", None, None)
+                .unwrap();
+        }
+        // a pattern that is bad and good again: the answer need not be the first bad prefix, but it must be one
+        for modulus in 2..9usize {
+            for offset in 0..modulus {
+                let bad = |prefix: &[Entry]| prefix.len() % modulus == offset && !prefix.is_empty();
+                let all_bad = bad(&h.entries);
+                match h.first_bad(bad) {
+                    None => assert!(!all_bad, "{modulus} {offset}"),
+                    Some(found) => {
+                        assert!(all_bad, "{modulus} {offset}");
+                        assert!(bad(&h.entries[..found.seq as usize]), "{modulus} {offset}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_kind_written_with_another_case_or_a_space_is_not_a_creation_or_a_deletion() {
+        let config = Config::default();
+        let mut h = History::default();
+        h.append("object-created", "c1", "", None, None).unwrap();
+        h.append("Object-Deleted", "c1", "", None, None).unwrap();
+        h.append("object-deleted ", "c1", "", None, None).unwrap();
+        // neither was a deletion, so the object is still alive
+        h.append("component-moved", "c1", "", None, None).unwrap();
+        assert!(h.check(&config).is_empty());
+        h.append("object-deleted", "c1", "", None, None).unwrap();
+        h.append("component-moved", "c1", "", None, None).unwrap();
+        let found = h.check(&config);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].code, Code::DeletedReference);
+        assert_eq!(found[0].index, Some(5));
+    }
+
+    #[test]
+    fn an_object_deleted_created_and_deleted_again_is_a_deleted_reference_after_the_second_deletion(
+    ) {
+        let config = Config::default();
+        let mut h = History::default();
+        for kind in [
+            "object-created",
+            "object-deleted",
+            "object-created",
+            "component-moved",
+            "object-deleted",
+        ] {
+            h.append(kind, "c1", "", None, None).unwrap();
+        }
+        assert!(h.check(&config).is_empty());
+        h.append("component-moved", "c1", "", None, None).unwrap();
+        h.append("object-deleted", "c1", "", None, None).unwrap();
+        let found = h.check(&config);
+        // both the move and the second deletion refer to a deleted object
+        let at: Vec<Option<usize>> = found.iter().map(|f| f.index).collect();
+        assert_eq!(at, vec![Some(5), Some(6)], "{found:?}");
+    }
+
+    #[test]
+    fn the_findings_come_in_the_order_of_the_operations_and_states_come_last() {
+        let config = Config::default();
+        let mut h = sample();
+        h.entries[0].summary.push('!');
+        h.entries[2].object.clear();
+        h.name_state("ghost", &"0".repeat(64));
+        let found = h.check(&config);
+        let places: Vec<Option<usize>> = found.iter().map(|f| f.index).collect();
+        let mut sorted = places.clone();
+        sorted.sort_by_key(|p| p.unwrap_or(usize::MAX));
+        assert_eq!(places, sorted, "{found:?}");
+        assert_eq!(places.last(), Some(&None));
+    }
 }
