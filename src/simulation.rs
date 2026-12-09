@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-DESIGN-HISTORY - src/simulation.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The simulation mode: a host twin of the design tool that produces operations, faults to inject into a history and the recovery from them.
 //!
