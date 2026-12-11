@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **15 more tests** of the Rust code (`tests/chain.rs`), with a fixed seed: a history built by appending is always clean; a change of any one of the eight fields of any operation, the removal of an operation, the swap of two and the repetition of one are found; a reference to a deleted object is told once for each use and creating the object again clears it; the comparison of two histories that share a start mirrors when they are swapped; the halving finds the first bad operation wherever it is and asks few questions (at most 12 for 1000 operations); a history written and read again is the same, a file cut at any place is an error and never a panic, and hostile files (a state written twice, very deep nesting, a field that is not known) are refused; the limits of the settings hold on both sides. No program code changed. Written on a branch and run on one computer only (`cargo clippy -D warnings` and `cargo test`).
+
 - **Every code file carries the header of authorship with the mail of the author:** the name of the repository and the path of the file, the author with his mail and the licence; `tools/headers.py` writes it (`--write`) and `tools/ci_validate.py` fails on a code file without it.
 - **The validation of the repository refuses the address of a real machine of the workshop:** `tools/ci_validate.py` (the shared copy) fails when a tracked file holds it and asks for an address of the documentation range (192.0.2.0/24).
 - **A result that cannot be written ends with the exit code 2:** an error writing the result (a full disk, a closed pipe) was ignored and the program ended with 0 and a JSON cut short; every write and the flush at the end are now checked.
