@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
+
 ## [0.0.8] - Files are read with their size limit held, and a result that cannot be written is told, and many more tests of the chain of a history
 
 - **15 more tests** of the Rust code (`tests/chain.rs`), with a fixed seed: a history built by appending is always clean; a change of any one of the eight fields of any operation, the removal of an operation, the swap of two and the repetition of one are found; a reference to a deleted object is told once for each use and creating the object again clears it; the comparison of two histories that share a start mirrors when they are swapped; the halving finds the first bad operation wherever it is and asks few questions (at most 12 for 1000 operations); a history written and read again is the same, a file cut at any place is an error and never a panic, and hostile files (a state written twice, very deep nesting, a field that is not known) are refused; the limits of the settings hold on both sides. No program code changed. Written on a branch and run on one computer only (`cargo clippy -D warnings` and `cargo test`).
