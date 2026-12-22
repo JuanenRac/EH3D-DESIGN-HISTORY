@@ -55,7 +55,7 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Test | 🟡 | I 93 test del codice Rust e i 68 della base passano su un computer. Usano solo dati prodotti dai test stessi. Includono una simulazione a seme fisso di lo strumento di progetto che produce le operazioni, con guasti iniettati e ripristino. |
 | Hardware reale | 🟠 | Non eseguito su nessuna macchina né scheda: nulla qui è stato provato su hardware. |
 | Funzione pianificata | 🟠 | Scritto: operazioni con l'identità dell'oggetto, la catena di hash, gli stati con nome, la segnalazione dei riferimenti a oggetti cancellati, il confronto di due cronologie, la ricerca della prima operazione difettosa e una serializzazione che dà gli stessi byte per lo stesso contenuto. Non scritto: il produttore delle operazioni e il collegamento con la differenza visiva. |
-| Requisiti | 🟠 | I 5 requisiti sono a livello di prototipo: codice e test esistono, solo su dati prodotti dai test; nessuno è validato. |
+| Requisiti | 🟠 | Dei 24 requisiti, 18 sono implementati, 4 a livello di prototipo e 2 pianificati; nessuno è validato e tutto è stato eseguito solo su dati prodotti dai test. |
 
 ## 🎯 Panoramica
 
