@@ -55,7 +55,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Testes | 🟡 | Os 93 testes do código Rust e os 68 da base passam num computador. Usam apenas dados feitos pelos próprios testes. Incluem uma simulação com semente fixa de a ferramenta de desenho que produz as operações, com falhas injetadas e recuperação. |
 | Hardware real | 🟠 | Não foi executado em nenhuma máquina nem placa: nada aqui foi experimentado em hardware. |
 | Função planeada | 🟠 | Escrito: operações com a identidade do objeto, a cadeia de hashes, os estados com nome, o aviso de referências a objetos apagados, a comparação de dois históricos, a procura da primeira operação má e uma serialização que dá os mesmos bytes para o mesmo conteúdo. Por escrever: o produtor das operações e a ligação com a diferença visual. |
-| Requisitos | 🟠 | Os 5 requisitos estão em protótipo: existem código e testes, só com dados feitos pelos testes; nenhum está validado. |
+| Requisitos | 🟠 | Dos 24 requisitos, 18 estão implementados, 4 em protótipo e 2 planeados; nenhum está validado e tudo só correu com dados feitos pelos testes. |
 
 ## 🎯 Visão geral
 
