@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-161-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-172-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Honesty check - what actually runs today:** a Rust library and a command line that read a history of operations (each one keyed by the stable identity of an object and chained to the previous one by a SHA-256), find a change in the past, a state that points nowhere and a reference to an object that was deleted, print the log and compare two histories from the point where they separate. The library can also find the first bad operation by halving. All of it has run only on data made by its own tests. What does not exist: the producer of the operations (it belongs to the design tool), the comparison of two designs by their content and the link with the visual difference of the server.
+**Honesty check - what actually runs today:** a Rust library and a command line that read a history of operations (each one keyed by the stable identity of an object and chained to the previous one by a SHA-256), find a change in the past, a state that points nowhere and a reference to an object that was deleted, print the log and compare two histories from the point where they separate. The library can also find the first bad operation by halving. All of it has run only on data made by its own tests. It also derives the operations from two revisions of a real project (a `.eh3d` file of the suite or a PHOENIX-CAD project), with the saves the programs logged, and compares two named states by their net effect; the command line speaks eight languages. What does not exist: an operation log written by the design tool edit by edit (only saved revisions are compared), the comparison by meaning of the programs other than PHOENIX-CAD (their files are compared by hash) and the link with the visual difference of the server.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.0.9` |
 | Maturity | Scaffolding |
-| Tests | 161 |
+| Tests | 172 |
 | Stack | Rust, Python 3.10+ |
 | On real hardware | Not run on hardware yet |
 
@@ -52,14 +52,14 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures and the 68 tests of the base run in CI and pass. |
-| Tests | 🟡 | 93 tests of the Rust code and the 68 of the base pass on a computer. They use only data made by the tests themselves. They include a seeded simulation of the design tool that produces the operations with injected faults and recovery. |
+| Tests | 🟡 | 104 tests of the Rust code and the 68 of the base pass on a computer. They use only data made by the tests themselves. They include a seeded simulation of the design tool that produces the operations with injected faults and recovery. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
-| Planned function | 🟠 | Written: operations keyed by object identity, the hash chain, named states, the report of references to deleted objects, the comparison of two histories, the search of the first bad operation and a serialisation that gives the same bytes for the same content. Not written: the producer of the operations and the link with the visual difference. |
-| Requirements | 🟠 | Of the 24 requirements, 18 are implemented, 4 are at prototype and 2 are planned; none is validated, and everything has only run on data made by the tests. |
+| Planned function | 🟠 | Written: operations keyed by object identity, the hash chain, named states, the report of references to deleted objects, the operations derived from two saved revisions of a real project, the comparison of two histories and of two named states, the search of the first bad operation and a serialisation that gives the same bytes for the same content. Not written: the comparison by meaning of programs other than PHOENIX-CAD and the link with the visual difference. |
+| Requirements | 🟠 | Of the 27 requirements, 21 are implemented, 5 are at prototype and 1 is planned; none is validated, and the real project files used in the tests were written by the programs from their own examples. |
 
 ## 🎯 Overview
 
-* **What exists:** a library and a command line, without a window, that read a history, check it (`check`), print it (`log`) and compare two histories (`compare`). **Planned:** the producer of the operations in the design tool, the comparison by the content of the design and a kind of server task.
+* **What exists:** a library and a command line, without a window, that read a history, check it (`check`), print it (`log`), compare two histories (`compare`), show what differs between two revisions of a project (`diff`), add the operations between them to a history (`record`) and compare two named states (`between`). **Planned:** the comparison by meaning of more programs and a kind of server task.
 
 ## 🧩 Role in EH3D
 
@@ -81,6 +81,9 @@ You need Python 3.10 or newer for the checks and a Rust toolchain for the code. 
 cargo build --release
 cargo test
 cargo run -- check <history.json>
+cargo run -- diff <before.eh3d> <after.eh3d>
+cargo run -- record - <project.eh3d> --name first --out history.json
+cargo run -- between history.json first <state>
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
 python -I tools/make_structure.py --check --readmes
@@ -89,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-The code has 93 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
+The code has 104 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
 
 ## 🏗️ Build & Release
 
@@ -134,7 +137,7 @@ EH3D-DESIGN-HISTORY/
 
 **Known limits today**
 
-* Early code: it has only run on data made by its own tests; it reads no design, and the operations are given to it.
+* Early code: the real project files it has read were written by PHOENIX-CAD from its own example; the operations are derived from saved revisions, so what was done and undone between two saves is not seen.
 
 **Next**
 

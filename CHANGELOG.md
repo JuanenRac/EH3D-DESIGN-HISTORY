@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **The operations of a real project:** `diff` shows what differs between two revisions of a `.eh3d` project or of a PHOENIX-CAD project file, `record` adds those operations (and the saves and signatures the programs wrote in the project log) to a history and can name the state, and `between` compares two named states by their net effect. Parameters, variables, steps (kept by their identity when renamed), board holes and domains of PHOENIX-CAD are compared by meaning; the files of other programs by their SHA-256. An existing file is never replaced and a history with findings is not extended. 11 new tests, two of the project files written by PHOENIX-CAD 0.2.2.
+
+- **Eight languages:** the command line, its findings and errors speak English, Spanish, German, French, Italian, Japanese, Chinese and European Portuguese (`--lang`, or the language of the system). Codes, identities and the history itself do not change with the language.
+
+- The library and program now also build against the project container and the languages of EH3D-COMMON; the third-party notices list the crates that brings.
+
 ## [0.0.9] - Shared command kit, one lint block and refreshed documents
 
 ### Changed

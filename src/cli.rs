@@ -10,21 +10,14 @@
 
 use crate::config::Config;
 use crate::error::HistoryError;
-use crate::history::History;
+use crate::history::{History, How};
+use crate::revision::{self, Change, CHANGED_KIND};
+use crate::texts::{self, fill, Lang, Text};
+use eh3d_cli_kit::args::{refuse_unknown, take_value, Usage};
 use eh3d_cli_kit::out::CheckedOut;
 use eh3d_cli_kit::text::one_line;
 use std::io::Write;
 use std::path::Path;
-
-const USAGE: &str = "\
-eh3d-design-history [--config FILE] <command>
-
-  check <history.json>                     verify the chain of operations, the states and the references to deleted objects
-  log <history.json>                       print the operations, oldest first
-  compare <a.json> <b.json>                print where two histories separate and what each did afterwards
-
-Exit codes: 0 nothing found or equal, 1 findings or different, 2 unusable input.
-";
 
 /// Reads an input file by the rule of the suite (`eh3d-cli-kit`): only a regular file, never more than the limit, UTF-8.
 fn read_text(path: &Path, limit: u64) -> Result<String, HistoryError> {
@@ -50,57 +43,149 @@ fn read_text(path: &Path, limit: u64) -> Result<String, HistoryError> {
     })
 }
 
-/// Run the command line with the given arguments (without the program name). Returns the exit code.
+/// Run the command line with the given arguments (without the program name), in English unless `--lang` says another language. Returns the exit code.
 pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    run_in(Lang::En, args, out, err)
+}
+
+/// [`run`] in the language `lang` unless `--lang` says another one.
+pub fn run_in(lang: Lang, args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    let mut args = args.to_vec();
+    let lang = match take_value(&mut args, "--lang") {
+        Ok(None) => lang,
+        Ok(Some(code)) => match Lang::from_code(&code) {
+            Some(lang) => lang,
+            None => return usage(lang, err),
+        },
+        Err(wrong) => {
+            say_error(lang, &wrong.message(lang), err);
+            return 2;
+        }
+    };
     let mut checked = CheckedOut::new(out);
-    let code = run_unchecked(args, &mut checked, err);
+    let code = run_unchecked(lang, args, &mut checked, err);
     match checked.finish() {
         Ok(()) => code,
         Err(error) => {
-            let _ = writeln!(err, "error: the result could not be written: {error}");
+            let message = fill(lang.pick(&texts::NOT_WRITTEN), &[&error.to_string()]);
+            say_error(lang, &message, err);
             2
         }
     }
+}
+
+fn say_error(lang: Lang, message: &str, err: &mut dyn Write) {
+    let line = fill(lang.pick(&texts::ERROR), &[message]);
+    let _ = writeln!(err, "{}", one_line(&line));
+}
+
+fn usage(lang: Lang, err: &mut dyn Write) -> i32 {
+    let _ = err.write_all(lang.pick(&texts::USAGE).as_bytes());
+    2
 }
 
 /// The command line itself; what it prints goes through [`CheckedOut`].
-fn run_unchecked(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
-    match dispatch(args, out) {
+fn run_unchecked(lang: Lang, args: Vec<String>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    match dispatch(lang, args, out) {
         Ok(code) => code,
-        Err(None) => {
-            let _ = err.write_all(USAGE.as_bytes());
+        Err(Stop::Usage) => usage(lang, err),
+        Err(Stop::Wrong(wrong)) => {
+            say_error(lang, &wrong.message(lang), err);
             2
         }
-        Err(Some(error)) => {
-            let _ = writeln!(err, "error: {}", one_line(&error.to_string()));
+        Err(Stop::Failed(error)) => {
+            say_error(lang, &error.message(lang), err);
             2
         }
     }
 }
 
-fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<HistoryError>> {
-    let mut args = args.to_vec();
-    let mut config = Config::default();
-    if args.first().map(String::as_str) == Some("--config") {
-        if args.len() < 3 {
-            return Err(None);
-        }
-        config = Config::parse(&read_text(Path::new(&args[1]), 1024 * 1024).map_err(Some)?)
-            .map_err(Some)?;
-        args.drain(..2);
+/// Why a command stops without a result.
+enum Stop {
+    Usage,
+    Wrong(Usage),
+    Failed(HistoryError),
+}
+
+impl From<HistoryError> for Stop {
+    fn from(error: HistoryError) -> Stop {
+        Stop::Failed(error)
     }
-    let load = |path: &String| -> Result<History, Option<HistoryError>> {
-        let text = read_text(Path::new(path), config.max_file_bytes).map_err(Some)?;
-        History::from_json(&text, &config).map_err(Some)
+}
+
+impl From<Usage> for Stop {
+    fn from(wrong: Usage) -> Stop {
+        Stop::Wrong(wrong)
+    }
+}
+
+/// Writes a new file; a file that exists is never replaced.
+fn write_new(path: &str, text: &str) -> Result<(), HistoryError> {
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+        .and_then(|mut file| {
+            file.write_all(text.as_bytes())?;
+            file.sync_all()
+        })
+        .map_err(|source| HistoryError::Io {
+            path: Path::new(path).to_path_buf(),
+            source,
+        })
+}
+
+fn line(out: &mut dyn Write, lang: Lang, text: &Text, values: &[&str]) {
+    let _ = writeln!(out, "{}", one_line(&fill(lang.pick(text), values)));
+}
+
+/// The lines of the changes between two revisions.
+fn print_changes(out: &mut dyn Write, lang: Lang, list: &[Change], config: &Config) {
+    for c in list {
+        let (before, after) = (
+            c.before.as_deref().unwrap_or(""),
+            c.after.as_deref().unwrap_or(""),
+        );
+        if c.kind == config.create_kind {
+            line(out, lang, &texts::D_ADDED, &[&c.object]);
+        } else if c.kind == config.delete_kind {
+            line(out, lang, &texts::D_REMOVED, &[&c.object]);
+        } else if c.kind == CHANGED_KIND {
+            line(out, lang, &texts::D_CHANGED, &[&c.object, before, after]);
+        } else {
+            line(out, lang, &texts::D_PROGRAM, &[&c.summary]);
+        }
+    }
+    line(out, lang, &texts::D_SUMMARY, &[&list.len().to_string()]);
+}
+
+fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i32, Stop> {
+    let mut config = Config::default();
+    if let Some(path) = take_value(&mut args, "--config")? {
+        config = Config::parse(&read_text(Path::new(&path), 1024 * 1024)?)?;
+    }
+    let history_file = take_value(&mut args, "--history")?;
+    let name = take_value(&mut args, "--name")?;
+    let output = take_value(&mut args, "--out")?;
+    refuse_unknown(&args)?;
+    let records = args.first().map(String::as_str) == Some("record");
+    if !records && (history_file.is_some() || name.is_some() || output.is_some()) {
+        return Err(Stop::Usage);
+    }
+    let load = |path: &str| -> Result<History, HistoryError> {
+        let text = read_text(Path::new(path), config.max_file_bytes)?;
+        History::from_json(&text, &config)
     };
     let rest: Vec<&str> = args.iter().map(String::as_str).collect();
     match rest.as_slice() {
-        ["check", _] => {
-            let history = load(&args[1])?;
+        ["check", file] => {
+            let history = load(file)?;
             let findings = history.check(&config);
             for f in &findings {
                 let place = match f.index {
-                    Some(i) if f.seq != i as u64 + 1 => format!(" (position {})", i + 1),
+                    Some(i) if f.seq != i as u64 + 1 => {
+                        fill(lang.pick(&texts::POSITION), &[&(i + 1).to_string()])
+                    }
                     _ => String::new(),
                 };
                 let _ = writeln!(
@@ -109,39 +194,43 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<HistoryE
                     f.code.as_str(),
                     f.seq,
                     place,
-                    one_line(&f.message)
+                    one_line(&f.message_in(lang))
                 );
             }
-            let _ = writeln!(
+            line(
                 out,
-                "# {} operations, {} findings",
-                history.entries.len(),
-                findings.len()
+                lang,
+                &texts::SUMMARY_CHECK,
+                &[
+                    &history.entries.len().to_string(),
+                    &findings.len().to_string(),
+                ],
             );
             Ok(if findings.is_empty() { 0 } else { 1 })
         }
-        ["log", _] => {
-            let history = load(&args[1])?;
+        ["log", file] => {
+            let history = load(file)?;
             for e in &history.entries {
-                let line = format!("{} {} {} {}", e.seq, e.kind, e.object, e.summary);
-                let _ = writeln!(out, "{}", one_line(&line));
+                let text = format!("{} {} {} {}", e.seq, e.kind, e.object, e.summary);
+                let _ = writeln!(out, "{}", one_line(&text));
             }
             Ok(0)
         }
-        ["compare", _, _] => {
-            let (a, b) = (load(&args[1])?, load(&args[2])?);
+        ["compare", first, second] => {
+            let (a, b) = (load(first)?, load(second)?);
             let d = a.compare(&b);
-            let _ = writeln!(out, "common {}", d.common);
-            for e in &d.only_a {
-                let line = format!("only first: {} {} {}", e.seq, e.kind, e.object);
-                let _ = writeln!(out, "{}", one_line(&line));
-            }
-            for e in &d.only_b {
-                let line = format!("only second: {} {} {}", e.seq, e.kind, e.object);
-                let _ = writeln!(out, "{}", one_line(&line));
+            line(out, lang, &texts::COMMON_OPS, &[&d.common.to_string()]);
+            for (text, entries) in [
+                (&texts::ONLY_FIRST, &d.only_a),
+                (&texts::ONLY_SECOND, &d.only_b),
+            ] {
+                for e in entries {
+                    let what = format!("{} {} {}", e.seq, e.kind, e.object);
+                    line(out, lang, text, &[&what]);
+                }
             }
             for name in &d.states_differ {
-                let _ = writeln!(out, "state differs: {}", one_line(name));
+                line(out, lang, &texts::STATE_DIFFERS, &[name]);
             }
             Ok(
                 if d.only_a.is_empty() && d.only_b.is_empty() && d.states_differ.is_empty() {
@@ -151,7 +240,73 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<HistoryE
                 },
             )
         }
-        _ => Err(None),
+        ["diff", before, after] => {
+            let (a, b) = (
+                revision::read(before, &config)?,
+                revision::read(after, &config)?,
+            );
+            let list = revision::changes(&a, &b, &config);
+            print_changes(out, lang, &list, &config);
+            Ok(if list.is_empty() { 0 } else { 1 })
+        }
+        ["record", before, after] => {
+            let mut history = match &history_file {
+                Some(file) => load(file)?,
+                None => History::default(),
+            };
+            let (a, b) = (
+                revision::read(before, &config)?,
+                revision::read(after, &config)?,
+            );
+            let list = revision::changes(&a, &b, &config);
+            history.record(&list, name.as_deref(), &config)?;
+            let text = history.to_json()?;
+            // what is written has to be readable with the same settings
+            History::from_json(&text, &config)?;
+            match &output {
+                Some(file) => {
+                    write_new(file, &format!("{text}\n"))?;
+                    line(
+                        out,
+                        lang,
+                        &texts::RECORDED,
+                        &[&list.len().to_string(), &history.entries.len().to_string()],
+                    );
+                }
+                None => {
+                    let _ = writeln!(out, "{text}");
+                }
+            }
+            Ok(0)
+        }
+        ["between", file, from, to] => {
+            let history = load(file)?;
+            let point = |p: &str| {
+                history
+                    .position(p)
+                    .ok_or_else(|| HistoryError::Point(p.to_string()))
+            };
+            let list = history.between(point(from)?, point(to)?, &config);
+            for d in &list {
+                match d.how {
+                    How::Added => line(out, lang, &texts::D_ADDED, &[&d.object]),
+                    How::Removed => line(out, lang, &texts::D_REMOVED, &[&d.object]),
+                    How::Changed => line(
+                        out,
+                        lang,
+                        &texts::D_CHANGED,
+                        &[
+                            &d.object,
+                            d.before.as_deref().unwrap_or(""),
+                            d.after.as_deref().unwrap_or(""),
+                        ],
+                    ),
+                }
+            }
+            line(out, lang, &texts::D_SUMMARY, &[&list.len().to_string()]);
+            Ok(if list.is_empty() { 0 } else { 1 })
+        }
+        _ => Err(Stop::Usage),
     }
 }
 

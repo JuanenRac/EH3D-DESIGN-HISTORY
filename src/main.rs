@@ -8,6 +8,11 @@
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let code = eh3d_design_history::cli::run(&args, &mut std::io::stdout(), &mut std::io::stderr());
+    let code = eh3d_design_history::cli::run_in(
+        eh3d_design_history::texts::Lang::from_env(),
+        &args,
+        &mut std::io::stdout(),
+        &mut std::io::stderr(),
+    );
     std::process::exit(code);
 }

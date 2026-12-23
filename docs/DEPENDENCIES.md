@@ -5,7 +5,8 @@ One row per relation with another repository. The kind is conceptual, compile-ti
 | From | To | Kind | Contract | Contract state | Minimum version | Tested version | Compatibility test | Change owner | What it blocks | Migration |
 |---|---|---|---|---|---|---|---|---|---|---|
 | EH3D-DESIGN-HISTORY | EH3D-PHOENIX-PCB | compile | design model and stable identities | drafted | not set | not set | to be written with the first code | the owner of the contract | all of it | to be defined |
-| EH3D-DESIGN-HISTORY | EH3D-COMMON | compile | project container, canonical JSON | drafted | not set | not set | to be written with the first code | the owner of the contract | storage | to be defined |
+| EH3D-DESIGN-HISTORY | EH3D-COMMON | compile | project container, command kit, languages | published | 0.5.0 | 0.5.0 | `tests/revisions.rs` | the owner of the contract | storage | to be defined |
+| EH3D-DESIGN-HISTORY | EH3D-PHOENIX-CAD | run | project file and save log, read only | published | 0.2.2 | 0.2.2 | `tests/revisions.rs` | the owner of the contract | comparison by meaning | to be defined |
 | EH3D-DESIGN-HISTORY | EH3D-PROJECT-PASSPORT | conceptual | consumes the history | not written | not set | not set | to be written with the first code | the owner of the contract | nothing here is blocked by it; it is blocked by this | to be defined |
 | EH3D-DESIGN-HISTORY | EH3D-SERVER | conceptual | visual difference consumer | drafted | not set | not set | to be written with the first code | the owner of the contract | the server's visual difference | to be defined |
 

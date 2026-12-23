@@ -12,23 +12,24 @@ The semantic history of a design: what changed (a component moved, a net modifie
 * Checks the chain: a change in the past breaks every hash after it, and an operation needs a kind and an object.
 * Checks the named states of the history: a state must point to an operation of the history and must have a name.
 * Reports an operation on an object that was deleted earlier, until an operation of the creation kind makes it valid again; the two kinds are settings and nothing fails.
+* Derives the operations between two revisions of a `.eh3d` project or of a PHOENIX-CAD project file (with the saves the programs logged), adds them to a history and compares two named states by their net effect, in eight languages.
 * Compares two histories operation by operation and says where they separate; finds the first bad operation by halving, with a predicate given by the caller.
 * Writes the history with the fields in a fixed order and the states sorted by name, so the same content gives the same bytes; runs a seeded twin of the design tool with injectable faults and a recovery.
 
 ## What it will not do
 
 * It is not a general version-control system and does not merge concurrent edits.
-* It does not read a design or compare two designs by their content: it compares histories of operations.
+* It does not write a design. It reads saved revisions of a project to derive operations; only the objects of PHOENIX-CAD are compared by meaning, the files of other programs by their hash.
 * It does not read the clock or the host: identities and time stamps are given by the caller.
 * It stores no private project.
 * It does not claim that anything was proven on a real design: the evidence of every capability is `simulator` or `host-test`.
 
 ## Where it sits
 
-* **It reads:** a history file (JSON) and a settings file (the kinds of operation that create and delete an object, and the size limits).
+* **It reads:** a history file (JSON), `.eh3d` and `.phoenixproj` projects (never written) and a settings file (the kinds of operation that create and delete an object, and the size limits).
 * **It writes:** the history it is asked to print, to the standard output or to a file the person names; it never writes to the history it reads.
 * **It is read by:** nothing reads it yet: the server will read the history to show the visual difference (added, removed, changed) once the design tool produces operations.
-* **It depends on:** nothing of the suite at build time; the producer of the operations belongs to the design tool (EH3D-PHOENIX-PCB).
+* **It depends on:** EH3D-COMMON at build time (the project container, the command kit and the languages).
 
 ## What it never decides
 

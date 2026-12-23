@@ -8,6 +8,8 @@
 
 use crate::config::Config;
 use crate::error::HistoryError;
+use crate::revision::Change;
+use crate::texts::{self, fill, Lang, Text};
 use crate::Code;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -81,6 +83,69 @@ pub struct Finding {
     pub index: Option<usize>,
     /// What is wrong, in English.
     pub message: String,
+    /// The same sentence as a text of the table of the eight languages.
+    text: &'static Text,
+    /// What goes in the places of the text.
+    values: Vec<String>,
+}
+
+impl Finding {
+    fn new(
+        code: Code,
+        seq: u64,
+        index: Option<usize>,
+        text: &'static Text,
+        values: Vec<String>,
+    ) -> Finding {
+        let mut finding = Finding {
+            code,
+            seq,
+            index,
+            message: String::new(),
+            text,
+            values,
+        };
+        finding.message = finding.message_in(Lang::En);
+        finding
+    }
+
+    /// What is wrong, in a language.
+    pub fn message_in(&self, lang: Lang) -> String {
+        let values: Vec<&str> = self.values.iter().map(String::as_str).collect();
+        fill(lang.pick(self.text), &values)
+    }
+}
+
+/// What happened to an object between two points of a history.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum How {
+    /// It is there only at the later point.
+    Added,
+    /// It is there only at the earlier point.
+    Removed,
+    /// It is there at both and its text differs.
+    Changed,
+}
+
+/// One object that differs between two points of a history.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Difference {
+    /// What happened.
+    pub how: How,
+    /// The identity of the object.
+    pub object: String,
+    /// Its text at the first point.
+    pub before: Option<String>,
+    /// Its text at the second point.
+    pub after: Option<String>,
+}
+
+/// What an object was at the first point and what it is at the second; `None`: not seen there, `Some(None)`: seen without a text.
+type Ends<'a> = (Option<Option<&'a str>>, Option<Option<&'a str>>);
+
+/// Whether a kind of operation is a note of a program (a save or a signature) and changes no object.
+fn is_program_kind(kind: &str) -> bool {
+    kind.starts_with("program-")
 }
 
 /// Where two histories separate.
@@ -213,45 +278,32 @@ impl History {
         let mut deleted: BTreeSet<&str> = BTreeSet::new();
         let mut hashes = BTreeSet::new();
         for (index, e) in self.entries.iter().enumerate() {
-            let at = |code, message: String| Finding {
-                code,
-                seq: e.seq,
-                index: Some(index),
-                message,
+            let at = |code, text: &'static Text, values: Vec<String>| {
+                Finding::new(code, e.seq, Some(index), text, values)
             };
             if e.seq != index as u64 + 1 {
                 out.push(at(
                     Code::BrokenChain,
-                    format!("the number should be {}", index + 1),
+                    &texts::F_NUMBER,
+                    vec![(index + 1).to_string()],
                 ));
             }
             if e.parent != previous {
-                out.push(at(
-                    Code::BrokenChain,
-                    "does not follow the previous operation".into(),
-                ));
+                out.push(at(Code::BrokenChain, &texts::F_PARENT, vec![]));
             }
             if e.hash != e.expected_hash() {
-                out.push(at(
-                    Code::BrokenChain,
-                    "the content does not match its hash".into(),
-                ));
+                out.push(at(Code::BrokenChain, &texts::F_HASH, vec![]));
             }
             if e.kind.trim().is_empty() || e.object.trim().is_empty() {
-                out.push(at(
-                    Code::BadEntry,
-                    "an operation needs a kind and an object".into(),
-                ));
+                out.push(at(Code::BadEntry, &texts::F_ENTRY, vec![]));
             }
             if e.kind == config.create_kind {
                 deleted.remove(e.object.as_str());
             } else if deleted.contains(e.object.as_str()) {
                 out.push(at(
                     Code::DeletedReference,
-                    format!(
-                        "refers to `{}`, which an earlier operation deleted",
-                        e.object
-                    ),
+                    &texts::F_DELETED,
+                    vec![e.object.clone()],
                 ));
             }
             if e.kind == config.delete_kind {
@@ -262,25 +314,125 @@ impl History {
         }
         for (name, hash) in &self.states {
             if name.trim().is_empty() {
-                out.push(Finding {
-                    code: Code::BadState,
-                    seq: 0,
-                    index: None,
-                    message: "a named state has an empty name".into(),
-                });
+                out.push(Finding::new(
+                    Code::BadState,
+                    0,
+                    None,
+                    &texts::F_STATE_NAME,
+                    vec![],
+                ));
             }
             if !hashes.contains(hash.as_str()) {
-                out.push(Finding {
-                    code: Code::UnknownState,
-                    seq: 0,
-                    index: None,
-                    message: format!(
-                        "the state `{name}` points to an operation that is not in the history"
-                    ),
-                });
+                out.push(Finding::new(
+                    Code::UnknownState,
+                    0,
+                    None,
+                    &texts::F_STATE_POINT,
+                    vec![name.clone()],
+                ));
             }
         }
         out
+    }
+
+    /// Add the operations of a list of changes and, when a name is given, name the state the design is at after them. Nothing is added when the
+    /// history has findings, when the name is empty or already used, or when the history would hold more operations than the settings allow.
+    pub fn record(
+        &mut self,
+        changes: &[Change],
+        name: Option<&str>,
+        config: &Config,
+    ) -> Result<(), HistoryError> {
+        if !self.check(config).is_empty() {
+            return Err(HistoryError::Broken);
+        }
+        if let Some(name) = name {
+            let nothing = self.entries.is_empty() && changes.is_empty();
+            if name.trim().is_empty() || self.states.contains_key(name) || nothing {
+                return Err(HistoryError::State(name.to_string()));
+            }
+        }
+        if self.entries.len().saturating_add(changes.len()) > config.max_entries {
+            return Err(HistoryError::TooLarge { what: "operations" });
+        }
+        for c in changes {
+            self.append(
+                &c.kind,
+                &c.object,
+                &c.summary,
+                c.before.as_deref(),
+                c.after.as_deref(),
+            )?;
+        }
+        if let (Some(name), Some(last)) = (name, self.entries.last()) {
+            let hash = last.hash.clone();
+            self.name_state(name, &hash);
+        }
+        Ok(())
+    }
+
+    /// The number of operations up to a point: the name of a state, or a number of operation (`0` is before the first).
+    pub fn position(&self, point: &str) -> Option<usize> {
+        if let Some(hash) = self.states.get(point) {
+            return self
+                .entries
+                .iter()
+                .position(|e| &e.hash == hash)
+                .map(|i| i + 1);
+        }
+        point
+            .parse::<usize>()
+            .ok()
+            .filter(|n| *n <= self.entries.len())
+    }
+
+    /// What differs between the design after `from` operations and after `to` operations, by object and in the order of the identities. The
+    /// operations in between are reduced to their net effect: an object created and deleted, or changed and changed back, does not differ. The notes
+    /// of the programs (saves and signatures) change no object.
+    pub fn between(&self, from: usize, to: usize, config: &Config) -> Vec<Difference> {
+        let count = self.entries.len();
+        let (low, high) = (from.min(to).min(count), from.max(to).min(count));
+        // by object: what it was at the start (None: not there) and what it is at the end
+        let mut net: BTreeMap<&str, Ends<'_>> = BTreeMap::new();
+        for e in &self.entries[low..high] {
+            if is_program_kind(&e.kind) {
+                continue;
+            }
+            let start = if e.kind == config.create_kind {
+                None
+            } else {
+                Some(e.before.as_deref())
+            };
+            let end = if e.kind == config.delete_kind {
+                None
+            } else {
+                Some(e.after.as_deref())
+            };
+            net.entry(e.object.as_str())
+                .and_modify(|slot| slot.1 = end)
+                .or_insert((start, end));
+        }
+        net.into_iter()
+            .filter_map(|(object, (start, end))| {
+                let (start, end) = if from <= to {
+                    (start, end)
+                } else {
+                    (end, start)
+                };
+                let how = match (start, end) {
+                    (None, Some(_)) => How::Added,
+                    (Some(_), None) => How::Removed,
+                    (Some(a), Some(b)) if a != b => How::Changed,
+                    _ => return None,
+                };
+                Some(Difference {
+                    how,
+                    object: object.to_string(),
+                    before: start.flatten().map(str::to_string),
+                    after: end.flatten().map(str::to_string),
+                })
+            })
+            .collect()
     }
 
     /// Where this history and another separate: the operations they share from the start and what each did afterwards.

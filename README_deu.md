@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-161-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-172-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Ehrlichkeitscheck - was heute tatsächlich läuft:** eine Rust-Bibliothek und eine Befehlszeile, die eine Historie von Operationen lesen (jede mit der stabilen Identität eines Objekts und per SHA-256 mit der vorigen verkettet), eine Änderung in der Vergangenheit, einen Zustand, der ins Leere zeigt, und einen Verweis auf ein gelöschtes Objekt finden, das Protokoll ausgeben und zwei Historien ab dem Punkt vergleichen, an dem sie sich trennen. Die Bibliothek kann auch die erste fehlerhafte Operation durch Halbieren finden. Alles lief nur mit Daten, die die eigenen Tests erzeugen. Es fehlen: der Erzeuger der Operationen (er gehört zum Entwurfswerkzeug), der Vergleich zweier Entwürfe nach Inhalt und die Verbindung zur visuellen Differenz des Servers.
+**Ehrlichkeitscheck - was heute tatsächlich läuft:** eine Rust-Bibliothek und eine Befehlszeile, die eine Historie von Operationen lesen (jede mit der stabilen Identität eines Objekts und per SHA-256 mit der vorigen verkettet), eine Änderung in der Vergangenheit, einen Zustand, der ins Leere zeigt, und einen Verweis auf ein gelöschtes Objekt finden, das Protokoll ausgeben und zwei Historien ab dem Punkt vergleichen, an dem sie sich trennen. Die Bibliothek kann auch die erste fehlerhafte Operation durch Halbieren finden. Alles lief nur mit Daten, die die eigenen Tests erzeugen. Außerdem leitet sie die Operationen aus zwei Revisionen eines echten Projekts ab (eine `.eh3d`-Datei der Suite oder ein PHOENIX-CAD-Projekt), mit den von den Programmen protokollierten Speicherungen, und vergleicht zwei benannte Stände nach ihrer Gesamtwirkung; die Befehlszeile spricht acht Sprachen. Es fehlen: ein vom Entwurfswerkzeug Schritt für Schritt geschriebenes Operationsprotokoll (nur gespeicherte Revisionen werden verglichen), der inhaltliche Vergleich für andere Programme als PHOENIX-CAD (deren Dateien werden per Hash verglichen) und die Verbindung zur visuellen Differenz des Servers.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.0.9` |
 | Reifegrad | Gerüst |
-| Tests | 161 |
+| Tests | 172 |
 | Technologie-Stack | Rust, Python 3.10+ |
 | Auf echter Hardware | Noch nicht auf Hardware ausgeführt |
 
@@ -52,14 +52,14 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Prüfung der Bilder und die 68 Tests der Basis laufen in der CI und bestehen. |
-| Tests | 🟡 | Die 93 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen. Dazu gehört eine Simulation mit festem Seed für das Entwurfswerkzeug, das die Operationen erzeugt, mit eingespeisten Fehlern und Wiederherstellung. |
+| Tests | 🟡 | Die 104 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen. Dazu gehört eine Simulation mit festem Seed für das Entwurfswerkzeug, das die Operationen erzeugt, mit eingespeisten Fehlern und Wiederherstellung. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
-| Geplante Funktion | 🟠 | Geschrieben: Operationen mit Objektidentität, die Hash-Kette, benannte Zustände, die Meldung von Verweisen auf gelöschte Objekte, der Vergleich zweier Historien, die Suche nach der ersten fehlerhaften Operation und eine Serialisierung, die für denselben Inhalt dieselben Bytes liefert. Nicht geschrieben: der Erzeuger der Operationen und die Verbindung zur visuellen Differenz. |
-| Anforderungen | 🟠 | Von den 24 Anforderungen sind 18 umgesetzt, 4 im Prototyp und 2 geplant; keine ist validiert, und alles lief bisher nur mit von den Tests erzeugten Daten. |
+| Geplante Funktion | 🟠 | Geschrieben: Operationen mit Objektidentität, die Hash-Kette, benannte Zustände, die Meldung von Verweisen auf gelöschte Objekte, die aus zwei gespeicherten Revisionen eines echten Projekts abgeleiteten Operationen, der Vergleich zweier Historien und zweier benannter Stände, die Suche nach der ersten fehlerhaften Operation und eine Serialisierung, die für denselben Inhalt dieselben Bytes liefert. Nicht geschrieben: der inhaltliche Vergleich anderer Programme als PHOENIX-CAD und die Verbindung zur visuellen Differenz. |
+| Anforderungen | 🟠 | Von den 27 Anforderungen sind 21 umgesetzt, 5 im Prototyp und 1 geplant; keine ist validiert, und die echten Projektdateien der Tests haben die Programme aus ihren eigenen Beispielen geschrieben. |
 
 ## 🎯 Überblick
 
-* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die eine Historie lesen, prüfen (`check`), ausgeben (`log`) und zwei Historien vergleichen (`compare`). **Geplant:** der Erzeuger der Operationen im Entwurfswerkzeug, der Vergleich nach dem Inhalt des Entwurfs und eine Art Serveraufgabe.
+* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die eine Historie lesen, prüfen (`check`), ausgeben (`log`), zwei Historien vergleichen (`compare`), Unterschiede zweier Revisionen eines Projekts zeigen (`diff`), die Operationen dazwischen an eine Historie anfügen (`record`) und zwei benannte Stände vergleichen (`between`). **Geplant:** der inhaltliche Vergleich weiterer Programme und eine Art Serveraufgabe.
 
 ## 🧩 Rolle in EH3D
 
@@ -81,6 +81,9 @@ Für die Prüfungen brauchst du Python 3.10 oder neuer, für den Code eine Rust-
 cargo build --release
 cargo test
 cargo run -- check <history.json>
+cargo run -- diff <before.eh3d> <after.eh3d>
+cargo run -- record - <project.eh3d> --name first --out history.json
+cargo run -- between history.json first <state>
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
 python -I tools/make_structure.py --check --readmes
@@ -89,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Der Code hat 93 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
+Der Code hat 104 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
 
 ## 🏗️ Build und Veröffentlichung
 
@@ -134,7 +137,7 @@ EH3D-DESIGN-HISTORY/
 
 **Bekannte Grenzen heute**
 
-* Früher Code: nur mit Daten der eigenen Tests ausgeführt; er liest keinen Entwurf, die Operationen werden ihm gegeben.
+* Früher Code: die gelesenen echten Projektdateien hat PHOENIX-CAD aus seinem eigenen Beispiel geschrieben; die Operationen werden aus gespeicherten Revisionen abgeleitet, was zwischen zwei Speicherungen getan und rückgängig gemacht wurde, ist nicht sichtbar.
 
 **Als Nächstes**
 

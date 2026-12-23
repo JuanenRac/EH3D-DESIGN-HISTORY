@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-161-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-172-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Vérification d'honnêteté - ce qui tourne aujourd'hui :** une bibliothèque Rust et une ligne de commande qui lisent un historique d'opérations (chacune avec l'identité stable d'un objet et chaînée à la précédente par un SHA-256), trouvent un changement dans le passé, un état qui ne pointe sur rien et une référence à un objet supprimé, affichent le journal et comparent deux historiques à partir du point où ils se séparent. La bibliothèque peut aussi trouver la première opération fautive par dichotomie. Tout n'a tourné que sur des données faites par ses propres tests. N'existent pas : le producteur des opérations (il relève de l'outil de conception), la comparaison de deux conceptions par leur contenu et le lien avec la différence visuelle du serveur.
+**Vérification d'honnêteté - ce qui tourne aujourd'hui :** une bibliothèque Rust et une ligne de commande qui lisent un historique d'opérations (chacune avec l'identité stable d'un objet et chaînée à la précédente par un SHA-256), trouvent un changement dans le passé, un état qui ne pointe sur rien et une référence à un objet supprimé, affichent le journal et comparent deux historiques à partir du point où ils se séparent. La bibliothèque peut aussi trouver la première opération fautive par dichotomie. Tout n'a tourné que sur des données faites par ses propres tests. Elle déduit aussi les opérations de deux révisions d'un projet réel (un fichier `.eh3d` de la suite ou un projet PHOENIX-CAD), avec les enregistrements notés par les programmes, et compare deux états nommés par leur effet net ; la ligne de commande parle huit langues. N'existent pas : un journal d'opérations écrit par l'outil de conception modification par modification (seules les révisions enregistrées sont comparées), la comparaison par le sens des programmes autres que PHOENIX-CAD (leurs fichiers sont comparés par empreinte) et le lien avec la différence visuelle du serveur.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.0.9` |
 | Maturité | Échafaudage |
-| Tests | 161 |
+| Tests | 172 |
 | Pile technique | Rust, Python 3.10+ |
 | Sur du matériel réel | Pas encore exécuté sur du matériel |
 
@@ -52,14 +52,14 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images et les 68 tests de la base tournent dans la CI et réussissent. |
-| Tests | 🟡 | Les 93 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des données faites par les tests eux-mêmes. Elles incluent une simulation à graine fixe de l'outil de conception qui produit les opérations, avec pannes injectées et reprise. |
+| Tests | 🟡 | Les 104 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des données faites par les tests eux-mêmes. Elles incluent une simulation à graine fixe de l'outil de conception qui produit les opérations, avec pannes injectées et reprise. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
-| Fonction prévue | 🟠 | Écrit : opérations avec l'identité de l'objet, la chaîne de hashes, les états nommés, le signalement des références à des objets supprimés, la comparaison de deux historiques, la recherche de la première opération fautive et une sérialisation qui donne les mêmes octets pour le même contenu. Non écrit : le producteur des opérations et le lien avec la différence visuelle. |
-| Exigences | 🟠 | Sur les 24 exigences, 18 sont mises en œuvre, 4 sont au stade de prototype et 2 sont prévues ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
+| Fonction prévue | 🟠 | Écrit : opérations avec l'identité de l'objet, la chaîne de hashes, les états nommés, le signalement des références à des objets supprimés, les opérations déduites de deux révisions enregistrées d'un projet réel, la comparaison de deux historiques et de deux états nommés, la recherche de la première opération fautive et une sérialisation qui donne les mêmes octets pour le même contenu. Non écrit : la comparaison par le sens des programmes autres que PHOENIX-CAD et le lien avec la différence visuelle. |
+| Exigences | 🟠 | Sur les 27 exigences, 21 sont mises en œuvre, 5 sont au stade de prototype et 1 est prévue ; aucune n'est validée, et les fichiers de projet réels des tests ont été écrits par les programmes à partir de leurs propres exemples. |
 
 ## 🎯 Présentation
 
-* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui lisent un historique, le contrôlent (`check`), l'affichent (`log`) et comparent deux historiques (`compare`). **Prévu :** le producteur des opérations dans l'outil de conception, la comparaison par le contenu de la conception et un type de tâche du serveur.
+* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui lisent un historique, le contrôlent (`check`), l'affichent (`log`), comparent deux historiques (`compare`), montrent les différences entre deux révisions d'un projet (`diff`), ajoutent à un historique les opérations entre elles (`record`) et comparent deux états nommés (`between`). **Prévu :** la comparaison par le sens d'autres programmes et un type de tâche du serveur.
 
 ## 🧩 Rôle dans EH3D
 
@@ -81,6 +81,9 @@ Il faut Python 3.10 ou plus récent pour les contrôles et une chaîne d'outils 
 cargo build --release
 cargo test
 cargo run -- check <history.json>
+cargo run -- diff <before.eh3d> <after.eh3d>
+cargo run -- record - <project.eh3d> --name first --out history.json
+cargo run -- between history.json first <state>
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
 python -I tools/make_structure.py --check --readmes
@@ -89,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Le code a 93 tests (`cargo test`) et la base en a 68 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
+Le code a 104 tests (`cargo test`) et la base en a 68 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
 
 ## 🏗️ Compilation et publication
 
@@ -134,7 +137,7 @@ EH3D-DESIGN-HISTORY/
 
 **Limites connues aujourd'hui**
 
-* Code initial : n'a tourné que sur des données de ses propres tests ; il ne lit aucune conception, les opérations lui sont données.
+* Code initial : les fichiers de projet réels lus ont été écrits par PHOENIX-CAD à partir de son propre exemple ; les opérations sont déduites de révisions enregistrées, ce qui a été fait puis annulé entre deux enregistrements n'est pas vu.
 
 **Ensuite**
 

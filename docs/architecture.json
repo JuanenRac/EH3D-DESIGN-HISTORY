@@ -1,8 +1,8 @@
 {
   "repo": "EH3D-DESIGN-HISTORY",
   "ecosystem": "eh3d",
-  "tagline": "Planned: a history of a design that records what changed in engineering terms, not just in pixels.",
-  "description": "EH3D-DESIGN-HISTORY is planned as a version-control layer with the semantic history and the logical evolution of the design. Today it has the base of every repository of the suite and a written scope, requirements and dependencies; no code has been written and nothing has been run on a machine.",
+  "tagline": "Early code: the history of a design, derived from the revisions of a project and compared by meaning.",
+  "description": "EH3D-DESIGN-HISTORY is a library and a command line that keep the semantic history of a design: operations chained by hash, derived from two revisions of a .eh3d or PHOENIX-CAD project, named states and their comparison. Nothing has been run on a machine.",
   "columns": [
     "WHO USES IT",
     "THIS REPOSITORY",
@@ -15,8 +15,8 @@
       "level": "external",
       "title": "A developer",
       "lines": [
-        "someone who is going to give",
-        "this repository its purpose"
+        "someone who records or",
+        "compares a design"
       ]
     },
     {
@@ -36,11 +36,16 @@
     {
       "id": "code",
       "column": 1,
-      "level": "config",
+      "level": "tested",
       "title": "The code",
       "lines": [
-        "planned: semantic history",
-        "of a design"
+        "history, revisions and",
+        "their comparison"
+      ],
+      "code": [
+        "src/history.rs",
+        "src/revision.rs",
+        "src/cli.rs"
       ]
     },
     {
@@ -70,13 +75,12 @@
     {
       "from": "reader",
       "to": "code",
-      "label": "writes",
-      "level": "config"
+      "label": "runs",
+      "level": "tested"
     }
   ],
   "legend": {
     "tested": "covered by the checks of this repository",
-    "config": "planned, not built",
     "external": "a person or other repositories"
   },
   "footer": "Nothing here has been run on a machine."

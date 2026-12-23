@@ -5,3 +5,7 @@
 *.sh text eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+# Project files that tests read byte for byte
+*.eh3d binary
+*.phoenixproj -text

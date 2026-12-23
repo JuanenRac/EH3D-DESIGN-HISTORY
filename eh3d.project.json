@@ -20,7 +20,7 @@
     "EH3D-COMMON"
   ],
   "build": "cargo build --release; cargo test",
-  "notes": "Scaffolding v0.0.9: early code. Semantic history of a design: a Rust library and command line that read a history of operations keyed by the stable identity of an object and chained by SHA-256, find a change in the past, a state that points nowhere and a reference to a deleted object, print the log, compare two histories from where they separate and find the first bad operation by halving. It has only run on data made by its own tests; it reads no design, the producer of the operations belongs to the design tool, and the comparison by the content of the design is not written.",
+  "notes": "Scaffolding v0.0.9: early code. Semantic history of a design: a Rust library and command line that read a history of operations keyed by the stable identity of an object and chained by SHA-256, find a change in the past, a state that points nowhere and a reference to a deleted object, print the log, compare two histories from where they separate, find the first bad operation by halving and derive the operations between two saved revisions of a .eh3d or PHOENIX-CAD project, in eight languages. It has run on data made by its own tests and on project files PHOENIX-CAD wrote from its own example; only PHOENIX-CAD objects are compared by meaning.",
   "native_version": {
     "file": "VERSION",
     "pattern": "^(\\d+\\.\\d+\\.\\d+)"

@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-161-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-172-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**诚实性核对 - 今天真正能运行的内容：** 一个 Rust 库和一个命令行，读取操作历史（每个操作带有对象的稳定身份，并用 SHA-256 与前一个操作链接），找出对过去的改动、不指向任何操作的状态以及对已删除对象的引用，输出日志，并从两份历史分开的地方开始比较。库还能用二分法找到第一个出错的操作。所有这些只用自身测试生成的数据运行过。尚不存在：操作的生成方（属于设计工具）、按内容比较两个设计，以及与服务器可视化差异的连接。
+**诚实性核对 - 今天真正能运行的内容：** 一个 Rust 库和一个命令行，读取操作历史（每个操作带有对象的稳定身份，并用 SHA-256 与前一个操作链接），找出对过去的改动、不指向任何操作的状态以及对已删除对象的引用，输出日志，并从两份历史分开的地方开始比较。库还能用二分法找到第一个出错的操作。所有这些只用自身测试生成的数据运行过。它还能根据实际项目的两个版本（套件的 `.eh3d` 文件或 PHOENIX-CAD 项目）以及程序记录的保存信息推导出操作，并按净效果比较两个命名状态；命令行支持八种语言。尚不存在：由设计工具逐次编辑写入的操作日志（只能比较已保存的版本）、PHOENIX-CAD 以外程序的按含义比较（它们的文件按哈希比较），以及与服务器可视化差异的连接。
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | 版本 | `0.0.9` |
 | 成熟度 | 脚手架 |
-| 测试 | 161 |
+| 测试 | 172 |
 | 技术栈 | Rust, Python 3.10+ |
 | 真实硬件 | 尚未在硬件上运行 |
 
@@ -52,14 +52,14 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 仓库检查 | 🟡 | 仓库检查、图片检查以及基础部分的 68 个测试都在 CI 中运行并通过。 |
-| 测试 | 🟡 | Rust 代码的 93 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的数据。其中包括对产生操作的设计工具的固定种子模拟，含注入故障与恢复。 |
+| 测试 | 🟡 | Rust 代码的 104 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的数据。其中包括对产生操作的设计工具的固定种子模拟，含注入故障与恢复。 |
 | 真实硬件 | 🟠 | 没有在任何机床或电路板上运行过：这里没有任何内容在硬件上试过。 |
-| 计划的功能 | 🟠 | 已编写：带对象身份的操作、哈希链、命名状态、对已删除对象引用的报告、两份历史的比较、查找第一个出错的操作，以及相同内容得到相同字节的序列化。未编写：操作的生成方和与可视化差异的连接。 |
-| 需求 | 🟠 | 在 24 项需求中，18 项已实现，4 项处于原型阶段，2 项仅为计划；没有一项已验证，所有内容都只用测试生成的数据运行过。 |
+| 计划的功能 | 🟠 | 已编写：带对象身份的操作、哈希链、命名状态、对已删除对象引用的报告、从实际项目两个已保存版本推导的操作、两份历史及两个命名状态的比较、查找第一个出错的操作，以及相同内容得到相同字节的序列化。未编写：PHOENIX-CAD 以外程序的按含义比较和与可视化差异的连接。 |
+| 需求 | 🟠 | 在 27 项需求中，21 项已实现，5 项处于原型阶段，1 项仅为计划；没有一项已验证，测试中的真实项目文件由程序根据自身示例写出。 |
 
 ## 🎯 概述
 
-* **已有内容：** 一个无窗口的库和命令行，读取历史、检查它（`check`）、显示它（`log`）并比较两份历史（`compare`）。**计划中：** 设计工具中的操作生成方、按设计内容的比较，以及一种服务器任务。
+* **已有内容：** 一个无窗口的库和命令行，读取历史、检查它（`check`）、显示它（`log`）、比较两份历史（`compare`）、显示项目两个版本的差异（`diff`）、把两者之间的操作加入历史（`record`）并比较两个命名状态（`between`）。**计划中：** 更多程序的按含义比较，以及一种服务器任务。
 
 ## 🧩 在 EH3D 中的角色
 
@@ -81,6 +81,9 @@ EH3D-DESIGN-HISTORY 是 EH3D Fabrication Suite 的 PHOENIX 系列的一部分。
 cargo build --release
 cargo test
 cargo run -- check <history.json>
+cargo run -- diff <before.eh3d> <after.eh3d>
+cargo run -- record - <project.eh3d> --name first --out history.json
+cargo run -- between history.json first <state>
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
 python -I tools/make_structure.py --check --readmes
@@ -89,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-代码有 93 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
+代码有 104 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
 
 ## 🏗️ 构建与发布
 
@@ -134,7 +137,7 @@ EH3D-DESIGN-HISTORY/
 
 **目前已知的限制**
 
-* 早期代码：只用自身测试的数据运行过；它不读取设计，操作由外部提供。
+* 早期代码：读取过的真实项目文件由 PHOENIX-CAD 根据自身示例写出；操作由已保存的版本推导，两次保存之间做过又撤销的内容看不到。
 
 **下一步**
 

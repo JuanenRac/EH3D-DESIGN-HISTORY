@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-161-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-172-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Verifica di onestà - cosa funziona oggi:** una libreria Rust e una riga di comando che leggono una cronologia di operazioni (ognuna con l'identità stabile di un oggetto e concatenata alla precedente da uno SHA-256), trovano una modifica nel passato, uno stato che non punta a nulla e un riferimento a un oggetto cancellato, stampano il registro e confrontano due cronologie dal punto in cui si separano. La libreria può anche trovare la prima operazione difettosa per bisezione. Tutto è stato eseguito solo su dati prodotti dai propri test. Non esistono: il produttore delle operazioni (appartiene allo strumento di progetto), il confronto di due progetti per contenuto e il collegamento con la differenza visiva del server.
+**Verifica di onestà - cosa funziona oggi:** una libreria Rust e una riga di comando che leggono una cronologia di operazioni (ognuna con l'identità stabile di un oggetto e concatenata alla precedente da uno SHA-256), trovano una modifica nel passato, uno stato che non punta a nulla e un riferimento a un oggetto cancellato, stampano il registro e confrontano due cronologie dal punto in cui si separano. La libreria può anche trovare la prima operazione difettosa per bisezione. Tutto è stato eseguito solo su dati prodotti dai propri test. Inoltre ricava le operazioni da due revisioni di un progetto reale (un file `.eh3d` della suite o un progetto PHOENIX-CAD), con i salvataggi annotati dai programmi, e confronta due stati con nome per il loro effetto netto; la riga di comando parla otto lingue. Non esistono: un registro di operazioni scritto dallo strumento di progetto modifica per modifica (si confrontano solo revisioni salvate), il confronto per significato dei programmi diversi da PHOENIX-CAD (i loro file si confrontano per hash) e il collegamento con la differenza visiva del server.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versione | `0.0.9` |
 | Maturità | Impalcatura |
-| Test | 161 |
+| Test | 172 |
 | Stack tecnologico | Rust, Python 3.10+ |
 | Su hardware reale | Non ancora eseguito su hardware |
 
@@ -52,14 +52,14 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Area | Stato | Cosa significa qui |
 |---|---|---|
 | Controlli del repository | 🟡 | Il controllo del repository, quello delle immagini e i 68 test della base girano nella CI e passano. |
-| Test | 🟡 | I 93 test del codice Rust e i 68 della base passano su un computer. Usano solo dati prodotti dai test stessi. Includono una simulazione a seme fisso di lo strumento di progetto che produce le operazioni, con guasti iniettati e ripristino. |
+| Test | 🟡 | I 104 test del codice Rust e i 68 della base passano su un computer. Usano solo dati prodotti dai test stessi. Includono una simulazione a seme fisso di lo strumento di progetto che produce le operazioni, con guasti iniettati e ripristino. |
 | Hardware reale | 🟠 | Non eseguito su nessuna macchina né scheda: nulla qui è stato provato su hardware. |
-| Funzione pianificata | 🟠 | Scritto: operazioni con l'identità dell'oggetto, la catena di hash, gli stati con nome, la segnalazione dei riferimenti a oggetti cancellati, il confronto di due cronologie, la ricerca della prima operazione difettosa e una serializzazione che dà gli stessi byte per lo stesso contenuto. Non scritto: il produttore delle operazioni e il collegamento con la differenza visiva. |
-| Requisiti | 🟠 | Dei 24 requisiti, 18 sono implementati, 4 a livello di prototipo e 2 pianificati; nessuno è validato e tutto è stato eseguito solo su dati prodotti dai test. |
+| Funzione pianificata | 🟠 | Scritto: operazioni con l'identità dell'oggetto, la catena di hash, gli stati con nome, la segnalazione dei riferimenti a oggetti cancellati, le operazioni ricavate da due revisioni salvate di un progetto reale, il confronto di due cronologie e di due stati con nome, la ricerca della prima operazione difettosa e una serializzazione che dà gli stessi byte per lo stesso contenuto. Non scritto: il confronto per significato di programmi diversi da PHOENIX-CAD e il collegamento con la differenza visiva. |
+| Requisiti | 🟠 | Dei 27 requisiti, 21 sono implementati, 5 a livello di prototipo e 1 pianificato; nessuno è validato e i file di progetto reali dei test sono stati scritti dai programmi dai propri esempi. |
 
 ## 🎯 Panoramica
 
-* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che leggono una cronologia, la controllano (`check`), la mostrano (`log`) e confrontano due cronologie (`compare`). **Pianificato:** il produttore delle operazioni nello strumento di progetto, il confronto per contenuto del progetto e un tipo di attività del server.
+* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che leggono una cronologia, la controllano (`check`), la mostrano (`log`), confrontano due cronologie (`compare`), mostrano le differenze tra due revisioni di un progetto (`diff`), aggiungono a una cronologia le operazioni tra di esse (`record`) e confrontano due stati con nome (`between`). **Pianificato:** il confronto per significato di altri programmi e un tipo di attività del server.
 
 ## 🧩 Ruolo in EH3D
 
@@ -81,6 +81,9 @@ Servono Python 3.10 o successivo per i controlli e una toolchain Rust per il cod
 cargo build --release
 cargo test
 cargo run -- check <history.json>
+cargo run -- diff <before.eh3d> <after.eh3d>
+cargo run -- record - <project.eh3d> --name first --out history.json
+cargo run -- between history.json first <state>
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
 python -I tools/make_structure.py --check --readmes
@@ -89,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Test
 
-Il codice ha 93 test (`cargo test`) e la base ne ha 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); tutti passano su un computer. La CI esegue il controllo del repository, quello delle immagini, i test della base e, per il codice Rust, il controllo del formato, clippy con gli avvisi trattati come errori e i test su Linux e Windows.
+Il codice ha 104 test (`cargo test`) e la base ne ha 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); tutti passano su un computer. La CI esegue il controllo del repository, quello delle immagini, i test della base e, per il codice Rust, il controllo del formato, clippy con gli avvisi trattati come errori e i test su Linux e Windows.
 
 ## 🏗️ Compilazione e rilascio
 
@@ -134,7 +137,7 @@ EH3D-DESIGN-HISTORY/
 
 **Limiti noti oggi**
 
-* Codice iniziale: eseguito solo su dati dei propri test; non legge alcun progetto, le operazioni gli vengono date.
+* Codice iniziale: i file di progetto reali letti sono stati scritti da PHOENIX-CAD dal proprio esempio; le operazioni si ricavano da revisioni salvate, quindi ciò che è stato fatto e annullato tra due salvataggi non si vede.
 
 **Prossimi passi**
 
