@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **One word for one thing in the translations:** Spanish says "archivo" (it said "fichero" in places); Chinese says "机器" for the machine. The term the suite already used most was taken; no native speaker reviewed it.
 - **One word for one thing, as the glossary of translations of the suite says:** the Portuguese texts about deleted objects say apagar.
 
 ### Fixed
