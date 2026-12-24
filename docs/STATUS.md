@@ -2,7 +2,7 @@
 
 ## Current state
 
-EH3D-DESIGN-HISTORY is early code on a computer: a Rust library and a command line (`check`, `log`, `compare`, `diff`, `record`, `between`, in eight languages) that read a history of operations chained by SHA-256, check it, print it and compare two histories. A seeded twin of the design tool makes the operations, injects five faults and recovers to the last clean operation. It also derives operations from two saved revisions of a `.eh3d` project or a PHOENIX-CAD project; the tests use two project files that PHOENIX-CAD 0.2.2 wrote from its own example. No requirement is validated.
+EH3D-DESIGN-HISTORY is early code on a computer: a Rust library and a command line (`check`, `log`, `compare`, `diff`, `record`, `between`, in eight languages) that read a history of operations chained by SHA-256, check it, print it and compare two histories. A seeded twin of the design tool makes the operations, injects five faults and recovers to the last clean operation. It also derives operations from two saved revisions of a `.eh3d` project or a PHOENIX-CAD project; the entries of a PHOENIX-PCB board and schematic are compared by their identifiers (tried on a test board, not on one saved by PHOENIX-PCB); the tests use two project files that PHOENIX-CAD 0.2.2 wrote from its own example. No requirement is validated.
 
 ## Capabilities
 
@@ -21,6 +21,6 @@ The official state of each capability is in `REQUIREMENTS.md`. The register has 
 
 ## Known technical debt and omitted tests
 
-* 104 tests of the Rust code (nine of them keep this register true) and the 68 of the base (65 of them test the shared tools of the base); the Rust tests build their own histories, and the revision tests read two project files written by PHOENIX-CAD.
+* 107 tests of the Rust code (nine of them keep this register true) and the 68 of the base (65 of them test the shared tools of the base); the Rust tests build their own histories, and the revision tests read two project files written by PHOENIX-CAD; `tests/flow.rs` checks the step of this program in the example flow (`SUITE_FLOW.md`).
 * Nine of the tests run the simulation: the five faults that can be injected (a changed operation, a missing one, a state that points nowhere, a use after deletion, an operation without a kind), the recovery to the last clean operation and the search by halving over a long history. What is pending is a design tool that writes its operations.
 * `cargo deny` is not run yet.

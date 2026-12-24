@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-172-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-175-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Comprobación de honestidad - lo que se ejecuta hoy:** una biblioteca de Rust y una línea de comandos que leen un historial de operaciones (cada una con la identidad estable de un objeto y encadenada a la anterior por un SHA-256), encuentran un cambio en el pasado, un estado que no apunta a nada y una referencia a un objeto que se borró, muestran el registro y comparan dos historiales desde el punto en que se separan. La biblioteca también puede encontrar la primera operación mala por bisección. Todo se ha ejecutado solo con datos hechos por sus propias pruebas. También deduce las operaciones de dos revisiones de un proyecto real (un archivo `.eh3d` de la suite o un proyecto de PHOENIX-CAD), con los guardados que anotaron los programas, y compara dos estados con nombre por su efecto neto; la línea de comandos habla ocho idiomas. Lo que no existe: un registro de operaciones escrito por la herramienta de diseño edición a edición (solo se comparan revisiones guardadas), la comparación por significado de los programas distintos de PHOENIX-CAD (sus archivos se comparan por hash) y el enlace con la diferencia visual del servidor.
+**Comprobación de honestidad - lo que se ejecuta hoy:** una biblioteca de Rust y una línea de comandos que leen un historial de operaciones (cada una con la identidad estable de un objeto y encadenada a la anterior por un SHA-256), encuentran un cambio en el pasado, un estado que no apunta a nada y una referencia a un objeto que se borró, muestran el registro y comparan dos historiales desde el punto en que se separan. La biblioteca también puede encontrar la primera operación mala por bisección. Todo se ha ejecutado solo con datos hechos por sus propias pruebas. También deduce las operaciones de dos revisiones de un proyecto real (un archivo `.eh3d` de la suite o un proyecto de PHOENIX-CAD), con los guardados que anotaron los programas, y compara dos estados con nombre por su efecto neto; la línea de comandos habla ocho idiomas. Los componentes, redes, pistas y demás entradas de una placa y un esquema de PHOENIX-PCB también se comparan por sus identificadores; se ha probado con la placa de un proyecto de prueba y con JSON escrito según ella, no con una placa guardada por PHOENIX-PCB. Lo que no existe: un registro de operaciones escrito por la herramienta de diseño edición a edición (solo se comparan revisiones guardadas), la comparación por significado de los programas distintos de PHOENIX-CAD y PHOENIX-PCB (sus archivos se comparan por hash) y el enlace con la diferencia visual del servidor.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versión | `0.0.9` |
 | Madurez | Andamiaje |
-| Pruebas | 172 |
+| Pruebas | 175 |
 | Pila tecnológica | Rust, Python 3.10+ |
 | En hardware real | Aún no se ha ejecutado en hardware |
 
@@ -52,10 +52,10 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 68 pruebas de la base se ejecutan en el CI y pasan. |
-| Pruebas | 🟡 | Las 104 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas. Incluyen una simulación con semilla fija de la herramienta de diseño que produce las operaciones, con fallos inyectados y recuperación. |
+| Pruebas | 🟡 | Las 107 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas. Incluyen una simulación con semilla fija de la herramienta de diseño que produce las operaciones, con fallos inyectados y recuperación. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
-| Función planificada | 🟠 | Escrito: operaciones con la identidad del objeto, la cadena de hashes, los estados con nombre, el aviso de referencias a objetos borrados, las operaciones deducidas de dos revisiones guardadas de un proyecto real, la comparación de dos historiales y de dos estados con nombre, la búsqueda de la primera operación mala y una serialización que da los mismos bytes para el mismo contenido. Sin escribir: la comparación por significado de programas distintos de PHOENIX-CAD y el enlace con la diferencia visual. |
-| Requisitos | 🟠 | De los 27 requisitos, 21 están implementados, 5 en prototipo y 1 planificado; ninguno está validado, y los archivos de proyecto reales de las pruebas los escribieron los programas a partir de sus propios ejemplos. |
+| Función planificada | 🟠 | Escrito: operaciones con la identidad del objeto, la cadena de hashes, los estados con nombre, el aviso de referencias a objetos borrados, las operaciones deducidas de dos revisiones guardadas de un proyecto real, la comparación de dos historiales y de dos estados con nombre, la búsqueda de la primera operación mala y una serialización que da los mismos bytes para el mismo contenido. Sin escribir: la comparación por significado de programas distintos de PHOENIX-CAD y PHOENIX-PCB y el enlace con la diferencia visual. |
+| Requisitos | 🟠 | De los 29 requisitos, 22 están implementados, 6 en prototipo y 1 planificado; ninguno está validado, y los archivos de proyecto reales de las pruebas los escribieron los programas a partir de sus propios ejemplos. |
 
 ## 🎯 Resumen
 
@@ -92,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Pruebas
 
-El código tiene 104 pruebas (`cargo test`) y la base tiene 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todas pasan en un ordenador. El CI ejecuta la comprobación del repositorio, la de las imágenes, las pruebas de la base y, para el código Rust, la comprobación de formato, clippy con las advertencias como errores y las pruebas en Linux y Windows.
+El código tiene 107 pruebas (`cargo test`) y la base tiene 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todas pasan en un ordenador. El CI ejecuta la comprobación del repositorio, la de las imágenes, las pruebas de la base y, para el código Rust, la comprobación de formato, clippy con las advertencias como errores y las pruebas en Linux y Windows.
 
 ## 🏗️ Compilación y publicación
 
@@ -115,10 +115,11 @@ EH3D-DESIGN-HISTORY/
 │   ├── DEPENDENCIES.md THREAT_MODEL.md          relaciones con otros repositorios y modelo de amenazas
 │   ├── DECISIONS.md STATUS.md                   decisiones que se aplican aquí y estado honesto
 │   ├── NOT_YET.md RULES.md                      ideas para más adelante y reglas para escribir código
+│   ├── SUITE_FLOW.md                            un proyecto de ejemplo a través de cinco programas
 │   └── adr/                                     los registros de decisiones aceptadas
 ├── AGENTS.md                                    reglas para quien cambia el repositorio
 ├── src/                                         la biblioteca y la línea de comandos
-├── tests/                                       la prueba que mantiene verdadero el registro de requisitos
+├── tests/                                       pruebas, entre ellas requisitos y flujo
 ├── Cargo.toml Cargo.lock deny.toml              paquete de Rust y política de dependencias
 ├── rust-toolchain.toml                          la toolchain de Rust fijada
 ├── tools/                                       la comprobación del repositorio, sus pruebas y las herramientas de las imágenes
@@ -150,7 +151,7 @@ El README y los textos existen en inglés, español, francés, italiano, alemán
 ## 🔗 Proyectos relacionados
 
 * [EH3D-DOCS](https://github.com/JuanenRac/EH3D-DOCS): el mapa de la suite, su arquitectura, las convenciones y las comprobaciones compartidas
-* Relaciones planificadas, aún sin construir (EH3D-PHOENIX-PCB, EH3D-COMMON, EH3D-PROJECT-PASSPORT, EH3D-SERVER): véase [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)
+* Relaciones planificadas, aún sin construir (EH3D-PHOENIX-PCB, EH3D-COMMON, EH3D-SERVER): véase [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)
 
 ## 📚 Documentación
 
@@ -160,6 +161,7 @@ El README y los textos existen en inglés, español, francés, italiano, alemán
 * [Requisitos](docs/REQUIREMENTS.md): el registro de capacidades, el estado de cada una y la prueba que la muestra.
 * [Estado](docs/STATUS.md): qué existe, qué falta y qué sigue abierto.
 * [Todavía no](docs/NOT_YET.md): buenas ideas que quedan fuera de esta versión.
+* [Flujo entre los programas](docs/SUITE_FLOW.md): un proyecto de ejemplo a través de cinco programas de la suite, paso a paso.
 * [Reglas para cambiar el repositorio](AGENTS.md): las reglas para quien cambie el repositorio.
 
 ## 🤝 Contribuir y comunidad

@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-172-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-175-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**诚实性核对 - 今天真正能运行的内容：** 一个 Rust 库和一个命令行，读取操作历史（每个操作带有对象的稳定身份，并用 SHA-256 与前一个操作链接），找出对过去的改动、不指向任何操作的状态以及对已删除对象的引用，输出日志，并从两份历史分开的地方开始比较。库还能用二分法找到第一个出错的操作。所有这些只用自身测试生成的数据运行过。它还能根据实际项目的两个版本（套件的 `.eh3d` 文件或 PHOENIX-CAD 项目）以及程序记录的保存信息推导出操作，并按净效果比较两个命名状态；命令行支持八种语言。尚不存在：由设计工具逐次编辑写入的操作日志（只能比较已保存的版本）、PHOENIX-CAD 以外程序的按含义比较（它们的文件按哈希比较），以及与服务器可视化差异的连接。
+**诚实性核对 - 今天真正能运行的内容：** 一个 Rust 库和一个命令行，读取操作历史（每个操作带有对象的稳定身份，并用 SHA-256 与前一个操作链接），找出对过去的改动、不指向任何操作的状态以及对已删除对象的引用，输出日志，并从两份历史分开的地方开始比较。库还能用二分法找到第一个出错的操作。所有这些只用自身测试生成的数据运行过。它还能根据实际项目的两个版本（套件的 `.eh3d` 文件或 PHOENIX-CAD 项目）以及程序记录的保存信息推导出操作，并按净效果比较两个命名状态；命令行支持八种语言。PHOENIX-PCB 电路板和原理图中的元件、网络、走线等条目也按各自的标识符进行比较；这只在一个测试项目的电路板和照其编写的 JSON 上试过，没有在 PHOENIX-PCB 保存的电路板上试过。尚不存在：由设计工具逐次编辑写入的操作日志（只能比较已保存的版本）、PHOENIX-CAD 和 PHOENIX-PCB 以外程序的按含义比较（它们的文件按哈希比较），以及与服务器可视化差异的连接。
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | 版本 | `0.0.9` |
 | 成熟度 | 脚手架 |
-| 测试 | 172 |
+| 测试 | 175 |
 | 技术栈 | Rust, Python 3.10+ |
 | 真实硬件 | 尚未在硬件上运行 |
 
@@ -52,10 +52,10 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 仓库检查 | 🟡 | 仓库检查、图片检查以及基础部分的 68 个测试都在 CI 中运行并通过。 |
-| 测试 | 🟡 | Rust 代码的 104 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的数据。其中包括对产生操作的设计工具的固定种子模拟，含注入故障与恢复。 |
+| 测试 | 🟡 | Rust 代码的 107 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的数据。其中包括对产生操作的设计工具的固定种子模拟，含注入故障与恢复。 |
 | 真实硬件 | 🟠 | 没有在任何机器或电路板上运行过：这里没有任何内容在硬件上试过。 |
-| 计划的功能 | 🟠 | 已编写：带对象身份的操作、哈希链、命名状态、对已删除对象引用的报告、从实际项目两个已保存版本推导的操作、两份历史及两个命名状态的比较、查找第一个出错的操作，以及相同内容得到相同字节的序列化。未编写：PHOENIX-CAD 以外程序的按含义比较和与可视化差异的连接。 |
-| 需求 | 🟠 | 在 27 项需求中，21 项已实现，5 项处于原型阶段，1 项仅为计划；没有一项已验证，测试中的真实项目文件由程序根据自身示例写出。 |
+| 计划的功能 | 🟠 | 已编写：带对象身份的操作、哈希链、命名状态、对已删除对象引用的报告、从实际项目两个已保存版本推导的操作、两份历史及两个命名状态的比较、查找第一个出错的操作，以及相同内容得到相同字节的序列化。未编写：PHOENIX-CAD 和 PHOENIX-PCB 以外程序的按含义比较和与可视化差异的连接。 |
+| 需求 | 🟠 | 在 29 项需求中，22 项已实现，6 项处于原型阶段，1 项仅为计划；没有一项已验证，测试中的真实项目文件由程序根据自身示例写出。 |
 
 ## 🎯 概述
 
@@ -92,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-代码有 104 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
+代码有 107 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
 
 ## 🏗️ 构建与发布
 
@@ -115,10 +115,11 @@ EH3D-DESIGN-HISTORY/
 │   ├── DEPENDENCIES.md THREAT_MODEL.md          与其他仓库的关系和威胁模型
 │   ├── DECISIONS.md STATUS.md                   适用的决策和如实的状态
 │   ├── NOT_YET.md RULES.md                      留待以后的想法和编写代码的规则
+│   ├── SUITE_FLOW.md                            一个示例项目经过五个程序
 │   └── adr/                                     已接受的决策记录
 ├── AGENTS.md                                    修改仓库的人需遵守的规则
 ├── src/                                         库和命令行
-├── tests/                                       保持需求登记表真实的测试
+├── tests/                                       测试，包括需求和程序间流程
 ├── Cargo.toml Cargo.lock deny.toml              Rust 包与依赖策略
 ├── rust-toolchain.toml                          固定的 Rust 工具链
 ├── tools/                                       仓库检查、其测试以及图片工具
@@ -150,7 +151,7 @@ README 和文本提供英语、西班牙语、法语、意大利语、德语、�
 ## 🔗 相关项目
 
 * [EH3D-DOCS](https://github.com/JuanenRac/EH3D-DOCS)：套件地图、架构、约定和共享检查
-* 计划中的关系，尚未构建（EH3D-PHOENIX-PCB, EH3D-COMMON, EH3D-PROJECT-PASSPORT, EH3D-SERVER）：见 [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)
+* 计划中的关系，尚未构建（EH3D-PHOENIX-PCB, EH3D-COMMON, EH3D-SERVER）：见 [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)
 
 ## 📚 文档
 
@@ -160,6 +161,7 @@ README 和文本提供英语、西班牙语、法语、意大利语、德语、�
 * [需求](docs/REQUIREMENTS.md)： 功能登记表、每项的状态以及证明它的测试。
 * [状态](docs/STATUS.md)： 已有的、缺少的和仍未决定的。
 * [暂不包含](docs/NOT_YET.md)： 本版本暂不包含的好想法。
+* [程序之间的流程](docs/SUITE_FLOW.md)： 一个示例项目逐步经过套件的五个程序。
 * [修改仓库的规则](AGENTS.md)： 修改本仓库的人需要遵守的规则。
 
 ## 🤝 参与贡献与社区

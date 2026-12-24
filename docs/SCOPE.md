@@ -19,7 +19,7 @@ The semantic history of a design: what changed (a component moved, a net modifie
 ## What it will not do
 
 * It is not a general version-control system and does not merge concurrent edits.
-* It does not write a design. It reads saved revisions of a project to derive operations; only the objects of PHOENIX-CAD are compared by meaning, the files of other programs by their hash.
+* It does not write a design. It reads saved revisions of a project to derive operations; only the objects of PHOENIX-CAD and the entries of a board and schematic of PHOENIX-PCB are compared by meaning, the files of other programs by their hash.
 * It does not read the clock or the host: identities and time stamps are given by the caller.
 * It stores no private project.
 * It does not claim that anything was proven on a real design: the evidence of every capability is `simulator` or `host-test`.
@@ -28,7 +28,7 @@ The semantic history of a design: what changed (a component moved, a net modifie
 
 * **It reads:** a history file (JSON), `.eh3d` and `.phoenixproj` projects (never written) and a settings file (the kinds of operation that create and delete an object, and the size limits).
 * **It writes:** the history it is asked to print, to the standard output or to a file the person names; it never writes to the history it reads.
-* **It is read by:** nothing reads it yet: the server will read the history to show the visual difference (added, removed, changed) once the design tool produces operations.
+* **It is read by:** EH3D-DESIGN-VERIFIER takes the checked revision from the history file and EH3D-PROJECT-PASSPORT records that file; the server will read the history to show the visual difference (added, removed, changed) once the design tool produces operations.
 * **It depends on:** EH3D-COMMON at build time (the project container, the command kit and the languages).
 
 ## What it never decides
