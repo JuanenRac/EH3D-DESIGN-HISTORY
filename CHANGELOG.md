@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`--help` and `-h` print the usage and end with 0 (fix).** They printed it on the error output as a wrong use (exit code 2), although the convention of the suite says that `--help` ends with 0.
+
 ### Added
 
 - **The operations of a real project:** `diff` shows what differs between two revisions of a `.eh3d` project or of a PHOENIX-CAD project file, `record` adds those operations (and the saves and signatures the programs wrote in the project log) to a history and can name the state, and `between` compares two named states by their net effect. Parameters, variables, steps (kept by their identity when renamed), board holes and domains of PHOENIX-CAD are compared by meaning; the files of other programs by their SHA-256. An existing file is never replaced and a history with findings is not extended. 11 new tests, two of the project files written by PHOENIX-CAD 0.2.2.
