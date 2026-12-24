@@ -12,6 +12,8 @@
 //! * `branch:<id>`: a branch of the project, with the program and the format of the branch;
 //! * `<branch>/file:<name>`: a file of a branch, with its SHA-256;
 //! * `<branch>/encrypted`: an encrypted branch, with its content hash (its files are never opened);
+//! * of the board project (`pcb/board.json` and `pcb/schematic.json`): `pcb/board.<member>:<id>` for each entry of a map keyed by identifiers
+//!   (components, nets, tracks, vias...), so a part that is moved is a change of that part, and `pcb/board.<member>` for every other member;
 //! * of the CAD project: `cad/base:<name>`, `cad/variable:<name>`, `cad/parameter:<name>`, `cad/step:<id>` (the identity PHOENIX-CAD gives the step,
 //!   so renaming it is a change, not a removal and an addition), `cad/tip`, `cad/board`, `cad/board-hole:<id>` and `cad/domain:<name>`.
 //!
@@ -180,6 +182,48 @@ fn mechanical(branch: &str, data: &[u8], out: &mut BTreeMap<String, Object>) -> 
     true
 }
 
+/// The files of the board branch that are compared object by object, with the part of the model each one holds.
+const BOARD_FILES: [(&str, &str); 2] = [("board.json", "board"), ("schematic.json", "schematic")];
+
+/// The objects of `board.json` or `schematic.json` of the branch `pcb`: one for each entry of every map keyed by identifiers and one for each other member.
+/// `false` when the text is not a JSON object.
+fn board_objects(
+    branch: &str,
+    part: &str,
+    data: &[u8],
+    out: &mut BTreeMap<String, Object>,
+) -> bool {
+    let Ok(serde_json::Value::Object(model)) = serde_json::from_slice(data) else {
+        return false;
+    };
+    for (member, value) in &model {
+        match value.as_object() {
+            Some(map) if map.keys().all(|key| looks_like_id(key)) => {
+                for (id, entry) in map {
+                    let name = entry
+                        .get("refdes")
+                        .or_else(|| entry.get("name"))
+                        .and_then(|v| v.as_str())
+                        .unwrap_or(id);
+                    put(
+                        out,
+                        format!("{branch}/{part}.{member}:{id}"),
+                        format!("{part} {member} {name}"),
+                        entry.to_string(),
+                    );
+                }
+            }
+            _ => put(
+                out,
+                format!("{branch}/{part}.{member}"),
+                format!("{part} {member}"),
+                value.to_string(),
+            ),
+        }
+    }
+    true
+}
+
 /// The next line of `bytes` from `pos`, without its end.
 fn line<'a>(bytes: &'a [u8], pos: &mut usize) -> Option<&'a str> {
     let rest = bytes.get(*pos..)?;
@@ -307,6 +351,18 @@ fn read_suite(path: &Path, config: &Config) -> Result<Revision, HistoryError> {
                 cad_objects(&id, &bytes, &mut out.objects)
                     .map_err(|why| project_error(path, why))?;
                 continue;
+            }
+            let part = BOARD_FILES
+                .iter()
+                .find(|(file, _)| id == "pcb" && name == file)
+                .map(|(_, part)| *part);
+            if let Some(part) = part.filter(|_| info.size <= config.max_file_bytes) {
+                let bytes = project
+                    .read_entry(&id, name)
+                    .map_err(|e| project_error(path, e))?;
+                if board_objects(&id, part, &bytes, &mut out.objects) {
+                    continue;
+                }
             }
             put(
                 &mut out.objects,
@@ -522,6 +578,40 @@ mod tests {
             &mut out
         )
         .is_err());
+    }
+
+    #[test]
+    fn a_part_of_a_board_that_moves_is_a_change_of_that_part_only() {
+        let part = "018bcfe5-6800-7001-8000-000000000001";
+        let other = "018bcfe5-6800-7002-8000-000000000002";
+        let board = |x: u32| {
+            format!(
+                r#"{{"name":"b","components":{{"{part}":{{"refdes":"R1","at":{{"x_nm":{x},"y_nm":0}}}},"{other}":{{"refdes":"R2"}}}},"vias":{{}}}}"#
+            )
+        };
+        let read = |text: String| {
+            let mut out = Revision::default();
+            assert!(board_objects(
+                "pcb",
+                "board",
+                text.as_bytes(),
+                &mut out.objects
+            ));
+            out
+        };
+        let list = changes(&read(board(1)), &read(board(2)), &Config::default());
+        assert_eq!(list.len(), 1, "{list:?}");
+        assert_eq!(list[0].kind, CHANGED_KIND);
+        assert_eq!(list[0].object, format!("pcb/board.components:{part}"));
+        assert_eq!(list[0].summary, "changed board components R1");
+        let mut out = BTreeMap::new();
+        for bad in ["", "[1]", "{", "3"] {
+            assert!(
+                !board_objects("pcb", "board", bad.as_bytes(), &mut out),
+                "{bad}"
+            );
+        }
+        assert!(out.is_empty());
     }
 
     #[test]

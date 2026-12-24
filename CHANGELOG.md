@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **A board is compared by meaning:** the components, nets, tracks, vias and the other entries of `pcb/board.json` and `pcb/schematic.json` are objects of a revision by their identifiers, so `diff` and `record` say which part changed instead of saying that a file did.
+- **An example of the flow between the programs of the suite** (`docs/SUITE_FLOW.md`), with a test that writes the history the next program reads.
+
 ### Changed
 
 - **One word for one thing in the translations:** Spanish says "archivo" (it said "fichero" in places); Chinese says "机器" for the machine. The term the suite already used most was taken; no native speaker reviewed it.

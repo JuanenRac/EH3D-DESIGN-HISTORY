@@ -6,7 +6,7 @@ EH3D-DESIGN-HISTORY is early code on a computer: a Rust library and a command li
 
 ## Capabilities
 
-The official state of each capability is in `REQUIREMENTS.md`. The register has 27 requirements: 21 implemented, 5 prototype, 1 planned and 0 validated. By progress: 21 done, 5 partial, 0 pending and 1 blocked. This page never states a state that `REQUIREMENTS.md` does not.
+The official state of each capability is in `REQUIREMENTS.md`. The register has 29 requirements: 22 implemented, 6 prototype, 1 planned and 0 validated. By progress: 22 done, 6 partial, 0 pending and 1 blocked. This page never states a state that `REQUIREMENTS.md` does not.
 
 ## Open questions
 

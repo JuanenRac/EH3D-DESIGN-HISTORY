@@ -9,3 +9,6 @@
 # Project files that tests read byte for byte
 *.eh3d binary
 *.phoenixproj -text
+
+# The files of the example of the flow between the programs of the suite, compared byte for byte
+tests/data/flow/** -text
