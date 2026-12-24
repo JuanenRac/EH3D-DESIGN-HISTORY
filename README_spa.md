@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Comprobación de honestidad - lo que se ejecuta hoy:** una biblioteca de Rust y una línea de comandos que leen un historial de operaciones (cada una con la identidad estable de un objeto y encadenada a la anterior por un SHA-256), encuentran un cambio en el pasado, un estado que no apunta a nada y una referencia a un objeto que se borró, muestran el registro y comparan dos historiales desde el punto en que se separan. La biblioteca también puede encontrar la primera operación mala por bisección. Todo se ha ejecutado solo con datos hechos por sus propias pruebas. También deduce las operaciones de dos revisiones de un proyecto real (un fichero `.eh3d` de la suite o un proyecto de PHOENIX-CAD), con los guardados que anotaron los programas, y compara dos estados con nombre por su efecto neto; la línea de comandos habla ocho idiomas. Lo que no existe: un registro de operaciones escrito por la herramienta de diseño edición a edición (solo se comparan revisiones guardadas), la comparación por significado de los programas distintos de PHOENIX-CAD (sus ficheros se comparan por hash) y el enlace con la diferencia visual del servidor.
+**Comprobación de honestidad - lo que se ejecuta hoy:** una biblioteca de Rust y una línea de comandos que leen un historial de operaciones (cada una con la identidad estable de un objeto y encadenada a la anterior por un SHA-256), encuentran un cambio en el pasado, un estado que no apunta a nada y una referencia a un objeto que se borró, muestran el registro y comparan dos historiales desde el punto en que se separan. La biblioteca también puede encontrar la primera operación mala por bisección. Todo se ha ejecutado solo con datos hechos por sus propias pruebas. También deduce las operaciones de dos revisiones de un proyecto real (un archivo `.eh3d` de la suite o un proyecto de PHOENIX-CAD), con los guardados que anotaron los programas, y compara dos estados con nombre por su efecto neto; la línea de comandos habla ocho idiomas. Lo que no existe: un registro de operaciones escrito por la herramienta de diseño edición a edición (solo se comparan revisiones guardadas), la comparación por significado de los programas distintos de PHOENIX-CAD (sus archivos se comparan por hash) y el enlace con la diferencia visual del servidor.
 
 ---
 
@@ -55,7 +55,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Pruebas | 🟡 | Las 104 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas. Incluyen una simulación con semilla fija de la herramienta de diseño que produce las operaciones, con fallos inyectados y recuperación. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
 | Función planificada | 🟠 | Escrito: operaciones con la identidad del objeto, la cadena de hashes, los estados con nombre, el aviso de referencias a objetos borrados, las operaciones deducidas de dos revisiones guardadas de un proyecto real, la comparación de dos historiales y de dos estados con nombre, la búsqueda de la primera operación mala y una serialización que da los mismos bytes para el mismo contenido. Sin escribir: la comparación por significado de programas distintos de PHOENIX-CAD y el enlace con la diferencia visual. |
-| Requisitos | 🟠 | De los 27 requisitos, 21 están implementados, 5 en prototipo y 1 planificado; ninguno está validado, y los ficheros de proyecto reales de las pruebas los escribieron los programas a partir de sus propios ejemplos. |
+| Requisitos | 🟠 | De los 27 requisitos, 21 están implementados, 5 en prototipo y 1 planificado; ninguno está validado, y los archivos de proyecto reales de las pruebas los escribieron los programas a partir de sus propios ejemplos. |
 
 ## 🎯 Resumen
 
@@ -96,7 +96,7 @@ El código tiene 104 pruebas (`cargo test`) y la base tiene 68 (`python -I -m un
 
 ## 🏗️ Compilación y publicación
 
-La versión vive en el fichero `VERSION` y en `eh3d.project.json`, y cada versión tiene su entrada en [CHANGELOG.md](CHANGELOG.md). `cargo build --release` compila la biblioteca y el programa `eh3d-design-history`; las versiones se publican en GitHub.
+La versión vive en el archivo `VERSION` y en `eh3d.project.json`, y cada versión tiene su entrada en [CHANGELOG.md](CHANGELOG.md). `cargo build --release` compila la biblioteca y el programa `eh3d-design-history`; las versiones se publican en GitHub.
 
 ## 📂 Estructura del repositorio
 
@@ -137,7 +137,7 @@ EH3D-DESIGN-HISTORY/
 
 **Límites conocidos hoy**
 
-* Código inicial: los ficheros de proyecto reales que ha leído los escribió PHOENIX-CAD desde su propio ejemplo; las operaciones se deducen de revisiones guardadas, así que lo hecho y deshecho entre dos guardados no se ve.
+* Código inicial: los archivos de proyecto reales que ha leído los escribió PHOENIX-CAD desde su propio ejemplo; las operaciones se deducen de revisiones guardadas, así que lo hecho y deshecho entre dos guardados no se ve.
 
 **Siguiente**
 
