@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.0] - The flow between the five traceability programs
+
 ### Added
 
 - **A board is compared by meaning:** the components, nets, tracks, vias and the other entries of `pcb/board.json` and `pcb/schematic.json` are objects of a revision by their identifiers, so `diff` and `record` say which part changed instead of saying that a file did.
