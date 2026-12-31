@@ -17,6 +17,9 @@
 //! * of the CAD project: `cad/base:<name>`, `cad/variable:<name>`, `cad/parameter:<name>`, `cad/step:<id>` (the identity PHOENIX-CAD gives the step,
 //!   so renaming it is a change, not a removal and an addition), `cad/tip`, `cad/board`, `cad/board-hole:<id>` and `cad/domain:<name>`.
 //!
+//! The mechanical design of PHOENIX-CAD is read object by object in the versions [`MECHANICAL_VERSIONS`] of its text. A newer version, or a text
+//! that is not understood, is one object (`cad/domain:mechanical`) and [`Revision::mechanical`] says why: nothing of it is passed over in silence.
+//!
 //! The two revisions also give the saves and signatures that the programs wrote in the audit log of the project: those that the newer
 //! revision has and the older one does not.
 
@@ -25,6 +28,7 @@ use crate::error::HistoryError;
 use eh3d_container::Container;
 use eh3d_project::{OpenOptions, Project};
 use sha2::{Digest, Sha256};
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::Path;
@@ -35,6 +39,10 @@ const CAD_PROJECT: &str = "project.phoenixproj";
 const MAX_AUDIT: u64 = 16 * 1024 * 1024;
 /// The longest text of an unknown domain kept as it is; a longer one, or one that is not text, is kept as its SHA-256.
 const MAX_PLAIN: usize = 200;
+/// The versions of the text of the mechanical design that are read object by object.
+pub const MECHANICAL_VERSIONS: std::ops::RangeInclusive<u32> = 1..=8;
+/// What the name of a mechanical design that is one object ends with; it is stored in the history.
+const AS_ONE_BLOCK: &str = "not compared object by object";
 
 /// The kind of an operation that changes an object.
 pub const CHANGED_KIND: &str = "object-changed";
@@ -55,6 +63,26 @@ pub struct Revision {
     pub objects: BTreeMap<String, Object>,
     /// The lines of the audit log of the project, oldest first.
     pub log: Vec<String>,
+    /// The mechanical design of each branch that has one.
+    pub mechanical: BTreeMap<String, Mechanical>,
+}
+
+/// What is known of the mechanical design of a branch besides its objects.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Mechanical {
+    /// The whole design as the value of one object.
+    pub block: String,
+    /// Why it was not read object by object; `None` when it was.
+    pub unread: Option<Unread>,
+}
+
+/// Why a mechanical design was not read object by object.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unread {
+    /// Its text is of a version outside [`MECHANICAL_VERSIONS`].
+    Version(u32),
+    /// Its text is not understood.
+    Text,
 }
 
 /// One operation that takes a revision to another.
@@ -120,18 +148,29 @@ fn looks_like_id(word: &str) -> bool {
     word.len() == 36 && word.bytes().filter(|b| *b == b'-').count() == 4
 }
 
-/// The objects of the domain `mechanical` of version 1; `false` when the text is not of that version.
-fn mechanical(branch: &str, data: &[u8], out: &mut BTreeMap<String, Object>) -> bool {
-    let Ok(text) = std::str::from_utf8(data) else {
-        return false;
-    };
-    let mut lines = text.lines();
-    if lines.next() != Some("mechanical 1") {
-        return false;
+/// The version in the first line of the mechanical design (`mechanical <version>`).
+fn mechanical_version(data: &[u8]) -> Option<u32> {
+    let first = data.split(|b| *b == b'\n').next()?;
+    let word = std::str::from_utf8(first)
+        .ok()?
+        .strip_prefix("mechanical ")?;
+    word.parse().ok().filter(|v: &u32| v.to_string() == word)
+}
+
+/// The objects of the domain `mechanical`. Nothing is added to `out` when the whole text cannot be read object by object.
+fn mechanical(branch: &str, data: &[u8], out: &mut BTreeMap<String, Object>) -> Result<(), Unread> {
+    let version = mechanical_version(data).ok_or(Unread::Text)?;
+    if !MECHANICAL_VERSIONS.contains(&version) {
+        return Err(Unread::Version(version));
     }
+    let text = std::str::from_utf8(data).map_err(|_| Unread::Text)?;
+    let mut found = BTreeMap::new();
     let mut section = "";
-    for line in lines {
+    for line in text.lines().skip(1) {
         if line.starts_with('[') && line.ends_with(']') {
+            if !["[parameters]", "[steps]", "[board]"].contains(&line) {
+                return Err(Unread::Text);
+            }
             section = line;
             continue;
         }
@@ -140,15 +179,16 @@ fn mechanical(branch: &str, data: &[u8], out: &mut BTreeMap<String, Object>) -> 
             ("[parameters]", [what @ ("base" | "variable" | "param"), name, ..]) => {
                 let what = if *what == "param" { "parameter" } else { what };
                 put(
-                    out,
+                    &mut found,
                     format!("{branch}/{what}:{name}"),
                     format!("{what} {name}"),
                     line.to_string(),
                 );
             }
-            ("[parameters]", _) => {}
+            // the header of the parameters: 2 is the one with variables that hold numbers or angles
+            ("[parameters]", ["parameters", "1" | "2"]) => {}
             ("[steps]", ["tip", _]) => put(
-                out,
+                &mut found,
                 format!("{branch}/tip"),
                 "active steps".into(),
                 line.to_string(),
@@ -159,27 +199,29 @@ fn mechanical(branch: &str, data: &[u8], out: &mut BTreeMap<String, Object>) -> 
                     _ => format!("{op}:{name}"),
                 };
                 put(
-                    out,
+                    &mut found,
                     format!("{branch}/step:{id}"),
                     format!("step {} ({op})", unescape(name)),
                     words[1..].join(" "),
                 );
             }
             ("[board]", ["hole", id, name, ..]) => put(
-                out,
+                &mut found,
                 format!("{branch}/board-hole:{id}"),
                 format!("board hole {name}"),
                 line.to_string(),
             ),
-            _ => put(
-                out,
+            ("[board]", ["thickness" | "tallest" | "place" | "point", ..]) => put(
+                &mut found,
                 format!("{branch}/board"),
                 "board".into(),
                 line.to_string(),
             ),
+            _ => return Err(Unread::Text),
         }
     }
-    true
+    out.append(&mut found);
+    Ok(())
 }
 
 /// The files of the board branch that are compared object by object, with the part of the model each one holds.
@@ -232,12 +274,14 @@ fn line<'a>(bytes: &'a [u8], pos: &mut usize) -> Option<&'a str> {
     std::str::from_utf8(&rest[..end]).ok()
 }
 
-/// The objects of a project file of PHOENIX-CAD (`PHOENIX-CAD-PROJECT 1`), under the branch `branch`.
+/// The objects of a project file of PHOENIX-CAD (`PHOENIX-CAD-PROJECT 1`), under the branch `branch`, and what is known of its mechanical
+/// design when it has one.
 pub fn cad_objects(
     branch: &str,
     bytes: &[u8],
     out: &mut BTreeMap<String, Object>,
-) -> Result<(), &'static str> {
+) -> Result<Option<Mechanical>, &'static str> {
+    let mut design = None;
     let mut pos = 0;
     if line(bytes, &mut pos) != Some("PHOENIX-CAD-PROJECT 1") {
         return Err("not a PHOENIX-CAD project of version 1");
@@ -258,21 +302,25 @@ pub fn cad_objects(
             return Err("a domain does not end with a line end");
         }
         pos += 1;
-        if *name == "mechanical" && mechanical(branch, data, out) {
-            continue;
-        }
         let value = match std::str::from_utf8(data) {
             Ok(text) if text.len() <= MAX_PLAIN => text.trim_end().to_string(),
             _ => format!("sha256:{}", hex(&Sha256::digest(data))),
         };
-        put(
-            out,
-            format!("{branch}/domain:{name}"),
-            format!("domain {name}"),
-            value,
-        );
+        let mut label = format!("domain {name}");
+        if *name == "mechanical" {
+            let unread = mechanical(branch, data, out).err();
+            design = Some(Mechanical {
+                block: value.clone(),
+                unread,
+            });
+            if unread.is_none() {
+                continue;
+            }
+            label = format!("{label}, {AS_ONE_BLOCK}");
+        }
+        put(out, format!("{branch}/domain:{name}"), label, value);
     }
-    Ok(())
+    Ok(design)
 }
 
 fn io(path: &Path, source: std::io::Error) -> HistoryError {
@@ -348,8 +396,11 @@ fn read_suite(path: &Path, config: &Config) -> Result<Revision, HistoryError> {
                 let bytes = project
                     .read_entry(&id, name)
                     .map_err(|e| project_error(path, e))?;
-                cad_objects(&id, &bytes, &mut out.objects)
+                let design = cad_objects(&id, &bytes, &mut out.objects)
                     .map_err(|why| project_error(path, why))?;
+                if let Some(design) = design {
+                    out.mechanical.insert(id.clone(), design);
+                }
                 continue;
             }
             let part = BOARD_FILES
@@ -401,7 +452,11 @@ pub fn read(path: &str, config: &Config) -> Result<Revision, HistoryError> {
     }
     let bytes = read_bytes(path, config.max_file_bytes)?;
     let mut out = Revision::default();
-    cad_objects("cad", &bytes, &mut out.objects).map_err(|why| project_error(path, why))?;
+    let design =
+        cad_objects("cad", &bytes, &mut out.objects).map_err(|why| project_error(path, why))?;
+    if let Some(design) = design {
+        out.mechanical.insert("cad".into(), design);
+    }
     Ok(out)
 }
 
@@ -455,14 +510,51 @@ fn program_changes(before: &Revision, after: &Revision) -> Vec<Change> {
     out
 }
 
+/// Whether an object is one of those a mechanical design of `branch` is read into.
+fn is_mechanical(branch: &str, id: &str) -> bool {
+    let Some(rest) = id.strip_prefix(branch).and_then(|r| r.strip_prefix('/')) else {
+        return false;
+    };
+    let kind = rest.split(':').next().unwrap_or(rest);
+    matches!(
+        kind,
+        "base" | "variable" | "parameter" | "step" | "tip" | "board" | "board-hole"
+    )
+}
+
+/// The objects of `revision` as they are compared with `other`: a mechanical design that `other` could not read object by object is one object
+/// here too, so that nothing of it is told as added or removed only because of the way it was read.
+fn comparable<'a>(revision: &'a Revision, other: &Revision) -> Cow<'a, BTreeMap<String, Object>> {
+    let mut objects = Cow::Borrowed(&revision.objects);
+    for (branch, theirs) in &other.mechanical {
+        let Some(mine) = revision.mechanical.get(branch) else {
+            continue;
+        };
+        if mine.unread.is_some() || theirs.unread.is_none() {
+            continue;
+        }
+        let owned = objects.to_mut();
+        owned.retain(|id, _| !is_mechanical(branch, id));
+        owned.insert(
+            format!("{branch}/domain:mechanical"),
+            Object {
+                label: format!("domain mechanical, {AS_ONE_BLOCK}"),
+                value: mine.block.clone(),
+            },
+        );
+    }
+    objects
+}
+
 /// The operations that take `before` to `after`, in the order they are recorded: what was created, what changed, what the programs logged and,
 /// last, what was deleted (so that nothing is referred to after its deletion). The same two revisions always give the same list.
 pub fn changes(before: &Revision, after: &Revision, config: &Config) -> Vec<Change> {
     let mut created = Vec::new();
     let mut changed = Vec::new();
     let mut deleted = Vec::new();
-    for (id, new) in &after.objects {
-        match before.objects.get(id) {
+    let (old_objects, new_objects) = (comparable(before, after), comparable(after, before));
+    for (id, new) in new_objects.iter() {
+        match old_objects.get(id) {
             None => created.push(Change {
                 kind: config.create_kind.clone(),
                 object: id.clone(),
@@ -480,8 +572,8 @@ pub fn changes(before: &Revision, after: &Revision, config: &Config) -> Vec<Chan
             Some(_) => {}
         }
     }
-    for (id, old) in &before.objects {
-        if !after.objects.contains_key(id) {
+    for (id, old) in old_objects.iter() {
+        if !new_objects.contains_key(id) {
             deleted.push(Change {
                 kind: config.delete_kind.clone(),
                 object: id.clone(),

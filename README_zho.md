@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-175-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-178-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | 版本 | `0.1.0` |
 | 成熟度 | 脚手架 |
-| 测试 | 175 |
+| 测试 | 178 |
 | 技术栈 | Rust, Python 3.10+ |
 | 真实硬件 | 尚未在硬件上运行 |
 
@@ -52,7 +52,7 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 仓库检查 | 🟡 | 仓库检查、图片检查以及基础部分的 68 个测试都在 CI 中运行并通过。 |
-| 测试 | 🟡 | Rust 代码的 107 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的数据。其中包括对产生操作的设计工具的固定种子模拟，含注入故障与恢复。 |
+| 测试 | 🟡 | Rust 代码的 110 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的数据。其中包括对产生操作的设计工具的固定种子模拟，含注入故障与恢复。 |
 | 真实硬件 | 🟠 | 没有在任何机器或电路板上运行过：这里没有任何内容在硬件上试过。 |
 | 计划的功能 | 🟠 | 已编写：带对象身份的操作、哈希链、命名状态、对已删除对象引用的报告、从实际项目两个已保存版本推导的操作、两份历史及两个命名状态的比较、查找第一个出错的操作，以及相同内容得到相同字节的序列化。未编写：PHOENIX-CAD 和 PHOENIX-PCB 以外程序的按含义比较和与可视化差异的连接。 |
 | 需求 | 🟠 | 在 29 项需求中，22 项已实现，6 项处于原型阶段，1 项仅为计划；没有一项已验证，测试中的真实项目文件由程序根据自身示例写出。 |
@@ -92,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-代码有 107 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
+代码有 110 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
 
 ## 🏗️ 构建与发布
 
@@ -139,6 +139,7 @@ EH3D-DESIGN-HISTORY/
 **目前已知的限制**
 
 * 早期代码：读取过的真实项目文件由 PHOENIX-CAD 根据自身示例写出；操作由已保存的版本推导，两次保存之间做过又撤销的内容看不到。
+* PHOENIX-CAD 的机械设计在格式版本 1 到 8 中逐个对象读取；更新的格式或无法理解的文本作为整体比较，`diff` 和 `record` 会给出 `PHOENIX-DHIS-006` 警告。草图、变体以及项目的其他域各为一个对象。
 
 **下一步**
 

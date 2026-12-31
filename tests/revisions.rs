@@ -238,3 +238,162 @@ fn the_command_line_speaks_the_eight_languages() {
     let mut err = Vec::new();
     assert_eq!(run(&[], &mut out, &mut err), 2);
 }
+
+fn text_of(name: &str) -> String {
+    std::fs::read_to_string(data(name)).unwrap()
+}
+
+/// A copy of a project of the design tool whose mechanical domain was rewritten, with its length made right again.
+fn rewritten(
+    work: &std::path::Path,
+    name: &str,
+    from: &str,
+    edit: impl Fn(&str) -> String,
+) -> String {
+    let text = text_of(from);
+    let (first, rest) = text.split_once('\n').unwrap();
+    let (header, rest) = rest.split_once('\n').unwrap();
+    let words: Vec<&str> = header.split(' ').collect();
+    assert_eq!(words[..2], ["domain", "mechanical"], "{header}");
+    let length: usize = words[3].parse().unwrap();
+    let data = edit(&rest[..length]);
+    let out = format!(
+        "{first}\ndomain mechanical {} {}\n{data}{}",
+        words[2],
+        data.len(),
+        &rest[length..]
+    );
+    let path = work.join(name);
+    std::fs::write(&path, out).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+/// The kind and the object of each change between two project files, without the notes of the programs.
+fn made(before: &str, after: &str) -> Vec<(String, String)> {
+    let config = Config::default();
+    changes(
+        &read(before, &config).unwrap(),
+        &read(after, &config).unwrap(),
+        &config,
+    )
+    .into_iter()
+    .map(|c| (c.kind, c.object))
+    .collect()
+}
+
+const USB_STEP: &str = "cad/step:018bcfe5-6800-700a-8000-00000000000a";
+
+#[test]
+fn a_design_with_an_extrusion_is_compared_object_by_object() {
+    let work = tempfile::tempdir().unwrap();
+    let extruded = data("box-v2.phoenixproj");
+    let moved = rewritten(
+        work.path(),
+        "moved.phoenixproj",
+        "box-v2.phoenixproj",
+        |m| m.replace("usb front 30000000", "usb front 31000000"),
+    );
+    assert_eq!(
+        made(&extruded, &moved),
+        [("object-changed".to_string(), USB_STEP.to_string())]
+    );
+    // the first extrusion removes nothing: the steps that were there are the same objects
+    let added = made(&data("box-v1.phoenixproj"), &extruded);
+    assert!(
+        added.iter().all(|(kind, _)| kind != "object-deleted"),
+        "{added:?}"
+    );
+    assert!(
+        added
+            .iter()
+            .any(|(kind, object)| kind == "object-created" && object.starts_with("cad/step:")),
+        "{added:?}"
+    );
+    assert!(
+        added.iter().all(|(_, object)| object != USB_STEP),
+        "{added:?}"
+    );
+    let (code, _, err) = call(&["diff", &extruded, &moved]);
+    assert_eq!((code, err.as_str()), (1, ""));
+}
+
+#[test]
+fn every_format_version_of_the_design_tool_is_read() {
+    let work = tempfile::tempdir().unwrap();
+    let config = Config::default();
+    let mut files: Vec<String> = ["box-v1", "box-v2", "box-v7", "box-v8"]
+        .iter()
+        .map(|name| data(&format!("{name}.phoenixproj")))
+        .collect();
+    for version in 3..=6 {
+        files.push(rewritten(
+            work.path(),
+            &format!("v{version}.phoenixproj"),
+            "box-v2.phoenixproj",
+            |m| m.replacen("mechanical 2", &format!("mechanical {version}"), 1),
+        ));
+    }
+    for file in files {
+        let objects = read(&file, &config).unwrap().objects;
+        assert!(objects.contains_key(USB_STEP), "{file}");
+        assert!(!objects.contains_key("cad/domain:mechanical"), "{file}");
+        let (code, _, err) = call(&["diff", &file, &file]);
+        assert_eq!((code, err.as_str()), (0, ""), "{file}");
+    }
+}
+
+#[test]
+fn a_design_that_cannot_be_read_by_objects_is_one_block_and_is_told() {
+    let work = tempfile::tempdir().unwrap();
+    let known = data("box-v1.phoenixproj");
+    let newer = rewritten(
+        work.path(),
+        "newer.phoenixproj",
+        "box-v1.phoenixproj",
+        |m| m.replacen("mechanical 1", "mechanical 9", 1),
+    );
+    let odd = rewritten(work.path(), "odd.phoenixproj", "box-v1.phoenixproj", |m| {
+        m.replacen("[board]\n", "[solids]\nsolid 1\n[board]\n", 1)
+    });
+    let block = [(
+        "object-changed".to_string(),
+        "cad/domain:mechanical".to_string(),
+    )];
+    for unread in [&newer, &odd] {
+        // nothing is told as removed or added: the two designs are compared as one block
+        assert_eq!(made(&known, unread), block);
+        assert_eq!(made(unread, &known), block);
+        for list in [["diff", &known, unread], ["diff", unread, &known]] {
+            let (code, out, err) = call(&list);
+            assert_eq!(code, 1, "{out}");
+            assert!(out.ends_with("# 1 differences\n"), "{out}");
+            assert_eq!(err.lines().count(), 1, "{err}");
+            assert!(err.contains("PHOENIX-DHIS-006"), "{err}");
+        }
+        // equal files still say that they were not compared object by object
+        let (code, _, err) = call(&["diff", unread, unread]);
+        assert_eq!(code, 0);
+        assert!(err.contains("PHOENIX-DHIS-006"), "{err}");
+        // what record prints is still a history, and the operation says how it was compared
+        let (code, out, err) = call(&["record", &known, unread]);
+        assert_eq!(code, 0, "{err}");
+        assert!(err.contains("PHOENIX-DHIS-006"), "{err}");
+        let history = History::from_json(&out, &Config::default()).unwrap();
+        assert!(
+            history.entries[0]
+                .summary
+                .ends_with("not compared object by object"),
+            "{}",
+            history.entries[0].summary
+        );
+    }
+    let (_, _, err) = call(&["diff", "-", &newer]);
+    assert!(err.contains("version 9"), "{err}");
+    let mut messages = std::collections::BTreeSet::new();
+    for lang in Lang::ALL {
+        let (_, _, err) = call(&["--lang", lang.code(), "diff", "-", &newer]);
+        assert!(err.contains("PHOENIX-DHIS-006"), "{err}");
+        messages.insert(err);
+    }
+    assert_eq!(messages.len(), 8, "{messages:?}");
+}

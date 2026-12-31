@@ -870,6 +870,7 @@ mod tests {
             Code::UnknownState,
             Code::DeletedReference,
             Code::BadState,
+            Code::NotByObject,
         ];
         let texts: Vec<&str> = all.iter().map(|c| c.as_str()).collect();
         assert_eq!(
@@ -879,7 +880,8 @@ mod tests {
                 "PHOENIX-DHIS-002",
                 "PHOENIX-DHIS-003",
                 "PHOENIX-DHIS-004",
-                "PHOENIX-DHIS-005"
+                "PHOENIX-DHIS-005",
+                "PHOENIX-DHIS-006"
             ]
         );
     }

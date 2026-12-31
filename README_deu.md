@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-175-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-178-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.0` |
 | Reifegrad | Gerüst |
-| Tests | 175 |
+| Tests | 178 |
 | Technologie-Stack | Rust, Python 3.10+ |
 | Auf echter Hardware | Noch nicht auf Hardware ausgeführt |
 
@@ -52,7 +52,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Prüfung der Bilder und die 68 Tests der Basis laufen in der CI und bestehen. |
-| Tests | 🟡 | Die 107 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen. Dazu gehört eine Simulation mit festem Seed für das Entwurfswerkzeug, das die Operationen erzeugt, mit eingespeisten Fehlern und Wiederherstellung. |
+| Tests | 🟡 | Die 110 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen. Dazu gehört eine Simulation mit festem Seed für das Entwurfswerkzeug, das die Operationen erzeugt, mit eingespeisten Fehlern und Wiederherstellung. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
 | Geplante Funktion | 🟠 | Geschrieben: Operationen mit Objektidentität, die Hash-Kette, benannte Zustände, die Meldung von Verweisen auf gelöschte Objekte, die aus zwei gespeicherten Revisionen eines echten Projekts abgeleiteten Operationen, der Vergleich zweier Historien und zweier benannter Stände, die Suche nach der ersten fehlerhaften Operation und eine Serialisierung, die für denselben Inhalt dieselben Bytes liefert. Nicht geschrieben: der inhaltliche Vergleich anderer Programme als PHOENIX-CAD und PHOENIX-PCB und die Verbindung zur visuellen Differenz. |
 | Anforderungen | 🟠 | Von den 29 Anforderungen sind 22 umgesetzt, 6 im Prototyp und 1 geplant; keine ist validiert, und die echten Projektdateien der Tests haben die Programme aus ihren eigenen Beispielen geschrieben. |
@@ -92,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Der Code hat 107 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
+Der Code hat 110 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
 
 ## 🏗️ Build und Veröffentlichung
 
@@ -139,6 +139,7 @@ EH3D-DESIGN-HISTORY/
 **Bekannte Grenzen heute**
 
 * Früher Code: die gelesenen echten Projektdateien hat PHOENIX-CAD aus seinem eigenen Beispiel geschrieben; die Operationen werden aus gespeicherten Revisionen abgeleitet, was zwischen zwei Speicherungen getan und rückgängig gemacht wurde, ist nicht sichtbar.
+* Der mechanische Entwurf von PHOENIX-CAD wird in den Formatversionen 1 bis 8 Objekt für Objekt gelesen; ein neueres Format oder ein nicht verstandener Text wird als ein Block verglichen, und `diff` und `record` warnen mit `PHOENIX-DHIS-006`. Skizzen, Varianten und die anderen Domänen eines Projekts sind jeweils ein Objekt.
 
 **Als Nächstes**
 
