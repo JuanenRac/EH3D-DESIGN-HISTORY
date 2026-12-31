@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-175-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-178-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.0` |
 | Maturité | Échafaudage |
-| Tests | 175 |
+| Tests | 178 |
 | Pile technique | Rust, Python 3.10+ |
 | Sur du matériel réel | Pas encore exécuté sur du matériel |
 
@@ -52,7 +52,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images et les 68 tests de la base tournent dans la CI et réussissent. |
-| Tests | 🟡 | Les 107 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des données faites par les tests eux-mêmes. Elles incluent une simulation à graine fixe de l'outil de conception qui produit les opérations, avec pannes injectées et reprise. |
+| Tests | 🟡 | Les 110 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des données faites par les tests eux-mêmes. Elles incluent une simulation à graine fixe de l'outil de conception qui produit les opérations, avec pannes injectées et reprise. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
 | Fonction prévue | 🟠 | Écrit : opérations avec l'identité de l'objet, la chaîne de hashes, les états nommés, le signalement des références à des objets supprimés, les opérations déduites de deux révisions enregistrées d'un projet réel, la comparaison de deux historiques et de deux états nommés, la recherche de la première opération fautive et une sérialisation qui donne les mêmes octets pour le même contenu. Non écrit : la comparaison par le sens des programmes autres que PHOENIX-CAD et PHOENIX-PCB et le lien avec la différence visuelle. |
 | Exigences | 🟠 | Sur les 29 exigences, 22 sont mises en œuvre, 6 sont au stade de prototype et 1 est prévue ; aucune n'est validée, et les fichiers de projet réels des tests ont été écrits par les programmes à partir de leurs propres exemples. |
@@ -92,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Le code a 107 tests (`cargo test`) et la base en a 68 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
+Le code a 110 tests (`cargo test`) et la base en a 68 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
 
 ## 🏗️ Compilation et publication
 
@@ -139,6 +139,7 @@ EH3D-DESIGN-HISTORY/
 **Limites connues aujourd'hui**
 
 * Code initial : les fichiers de projet réels lus ont été écrits par PHOENIX-CAD à partir de son propre exemple ; les opérations sont déduites de révisions enregistrées, ce qui a été fait puis annulé entre deux enregistrements n'est pas vu.
+* La conception mécanique de PHOENIX-CAD est lue objet par objet dans les versions de format 1 à 8 ; un format plus récent, ou un texte non compris, est comparé d'un seul bloc et `diff` et `record` avertissent avec `PHOENIX-DHIS-006`. Les esquisses, les variantes et les autres domaines d'un projet sont chacun un objet.
 
 **Ensuite**
 

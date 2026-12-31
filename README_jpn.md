@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-175-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-178-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | バージョン | `0.1.0` |
 | 成熟度 | 足場 |
-| テスト | 175 |
+| テスト | 178 |
 | 技術スタック | Rust, Python 3.10+ |
 | 実機での動作 | まだハードウェアでは実行していません |
 
@@ -52,7 +52,7 @@ GPL-3.0-or-later - see LICENSE
 | 領域 | 状態 | ここでの意味 |
 |---|---|---|
 | リポジトリ チェック | 🟡 | リポジトリ チェック、画像のチェック、基盤の 68 件のテストは CI で実行され、通っています。 |
-| テスト | 🟡 | Rust コードの 107 件と基盤の 68 件のテストがコンピューター上で成功します。使うのはテスト自身が作ったデータだけです。固定シードによる操作を生成する設計ツールのシミュレーション（障害の注入と復旧を含む）も含まれます。 |
+| テスト | 🟡 | Rust コードの 110 件と基盤の 68 件のテストがコンピューター上で成功します。使うのはテスト自身が作ったデータだけです。固定シードによる操作を生成する設計ツールのシミュレーション（障害の注入と復旧を含む）も含まれます。 |
 | 実機 | 🟠 | どの機械やボードでも実行していません。ここにあるものは、ハードウェア上で試していません。 |
 | 計画中の機能 | 🟠 | 作成済み：対象の識別情報を持つ操作、ハッシュの連鎖、名前付きの状態、削除済みの対象への参照の報告、実際のプロジェクトの保存済みの 2 つの版から導いた操作、2 つの履歴および 2 つの名前付き状態の比較、最初の不良操作の探索、同じ内容なら同じバイト列になる直列化。未作成：PHOENIX-CAD と PHOENIX-PCB 以外のプログラムの意味による比較と、視覚的な差分との連携。 |
 | 要件 | 🟠 | 29 件の要件のうち、22 件は実装済み、6 件はプロトタイプ、1 件は計画段階です。検証済みのものはなく、テストの実際のプロジェクトファイルはプログラムが自身の例から書いたものです。 |
@@ -92,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 テスト
 
-コードには 107 件のテスト（`cargo test`）、基盤には 68 件のテスト（`python -I -m unittest discover -s tools -p "test_*.py"`）があり、すべてコンピューター上で通っています。CI は、リポジトリ チェック、画像のチェック、基盤のテストに加え、Rust コードについては書式チェック、警告をエラーとする clippy、そしてテストを Linux と Windows で実行します。
+コードには 110 件のテスト（`cargo test`）、基盤には 68 件のテスト（`python -I -m unittest discover -s tools -p "test_*.py"`）があり、すべてコンピューター上で通っています。CI は、リポジトリ チェック、画像のチェック、基盤のテストに加え、Rust コードについては書式チェック、警告をエラーとする clippy、そしてテストを Linux と Windows で実行します。
 
 ## 🏗️ ビルドとリリース
 
@@ -139,6 +139,7 @@ EH3D-DESIGN-HISTORY/
 **現時点で分かっている制限**
 
 * 初期のコード：読み取った実際のプロジェクトファイルは PHOENIX-CAD が自身の例から書いたものです。操作は保存された版から導くため、2 回の保存の間に行って取り消した内容は見えません。
+* PHOENIX-CAD の機構設計は、形式バージョン 1 から 8 までをオブジェクトごとに読み取ります。それより新しい形式や解釈できないテキストは全体を 1 つとして比較し、`diff` と `record` が `PHOENIX-DHIS-006` で警告します。スケッチ、バリアント、プロジェクトのその他のドメインは、それぞれ 1 つのオブジェクトです。
 
 **次のステップ**
 

@@ -40,6 +40,8 @@ pub enum Code {
     DeletedReference,
     /// A named state has an empty name.
     BadState,
+    /// A mechanical design was not compared object by object: a warning of `diff` and `record`, not a finding of a history.
+    NotByObject,
 }
 
 impl Code {
@@ -51,6 +53,7 @@ impl Code {
             Code::UnknownState => "PHOENIX-DHIS-003",
             Code::DeletedReference => "PHOENIX-DHIS-004",
             Code::BadState => "PHOENIX-DHIS-005",
+            Code::NotByObject => "PHOENIX-DHIS-006",
         }
     }
 }

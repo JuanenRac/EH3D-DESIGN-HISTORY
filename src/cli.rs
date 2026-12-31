@@ -11,8 +11,9 @@
 use crate::config::Config;
 use crate::error::HistoryError;
 use crate::history::{History, How};
-use crate::revision::{self, Change, CHANGED_KIND};
+use crate::revision::{self, Change, Revision, Unread, CHANGED_KIND};
 use crate::texts::{self, fill, Lang, Text};
+use crate::Code;
 use eh3d_cli_kit::args::{refuse_unknown, take_value, Usage};
 use eh3d_cli_kit::out::CheckedOut;
 use eh3d_cli_kit::text::one_line;
@@ -90,7 +91,7 @@ fn run_unchecked(lang: Lang, args: Vec<String>, out: &mut dyn Write, err: &mut d
         let _ = out.write_all(lang.pick(&texts::USAGE).as_bytes());
         return 0;
     }
-    match dispatch(lang, args, out) {
+    match dispatch(lang, args, out, err) {
         Ok(code) => code,
         Err(Stop::Usage) => usage(lang, err),
         Err(Stop::Wrong(wrong)) => {
@@ -163,7 +164,29 @@ fn print_changes(out: &mut dyn Write, lang: Lang, list: &[Change], config: &Conf
     line(out, lang, &texts::D_SUMMARY, &[&list.len().to_string()]);
 }
 
-fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i32, Stop> {
+/// One warning for each mechanical design of a revision that was not read object by object. They go to the error output, so that a history
+/// printed by `record` stays as it is.
+fn warn_unread(err: &mut dyn Write, lang: Lang, path: &str, revision: &Revision) {
+    let code = Code::NotByObject.as_str();
+    for (branch, design) in &revision.mechanical {
+        let text = match design.unread {
+            None => continue,
+            Some(Unread::Version(version)) => fill(
+                lang.pick(&texts::W_DESIGN_VERSION),
+                &[code, path, branch, &version.to_string()],
+            ),
+            Some(Unread::Text) => fill(lang.pick(&texts::W_DESIGN_TEXT), &[code, path, branch]),
+        };
+        let _ = writeln!(err, "{}", one_line(&text));
+    }
+}
+
+fn dispatch(
+    lang: Lang,
+    mut args: Vec<String>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> Result<i32, Stop> {
     let mut config = Config::default();
     if let Some(path) = take_value(&mut args, "--config")? {
         config = Config::parse(&read_text(Path::new(&path), 1024 * 1024)?)?;
@@ -249,6 +272,8 @@ fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i3
                 revision::read(before, &config)?,
                 revision::read(after, &config)?,
             );
+            warn_unread(err, lang, before, &a);
+            warn_unread(err, lang, after, &b);
             let list = revision::changes(&a, &b, &config);
             print_changes(out, lang, &list, &config);
             Ok(if list.is_empty() { 0 } else { 1 })
@@ -262,6 +287,8 @@ fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i3
                 revision::read(before, &config)?,
                 revision::read(after, &config)?,
             );
+            warn_unread(err, lang, before, &a);
+            warn_unread(err, lang, after, &b);
             let list = revision::changes(&a, &b, &config);
             history.record(&list, name.as_deref(), &config)?;
             let text = history.to_json()?;

@@ -19,7 +19,7 @@ The semantic history of a design: what changed (a component moved, a net modifie
 ## What it will not do
 
 * It is not a general version-control system and does not merge concurrent edits.
-* It does not write a design. It reads saved revisions of a project to derive operations; only the objects of PHOENIX-CAD and the entries of a board and schematic of PHOENIX-PCB are compared by meaning, the files of other programs by their hash.
+* It does not write a design. It reads saved revisions of a project to derive operations; only the objects of PHOENIX-CAD and the entries of a board and schematic of PHOENIX-PCB are compared by meaning, the files of other programs by their hash. The mechanical design of PHOENIX-CAD is read by objects in its format versions 1 to 8; a newer one, or a text that is not understood, is compared as one block with the warning `PHOENIX-DHIS-006`, and each of its other domains (sketches, variants and so on) is one object.
 * It does not read the clock or the host: identities and time stamps are given by the caller.
 * It stores no private project.
 * It does not claim that anything was proven on a real design: the evidence of every capability is `simulator` or `host-test`.

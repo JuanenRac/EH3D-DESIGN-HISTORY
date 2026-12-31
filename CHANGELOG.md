@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Newer enclosure designs are compared object by object:** `diff` and `record` read the mechanical design of PHOENIX-CAD in its format versions 1 to 8, so a design with extrusions, patterns, parts, turned bodies, number variables or outlines lists the steps that changed instead of one block, and adding the first extrusion no longer tells every step as removed.
+- **What cannot be compared by objects is told:** a mechanical design of a newer format, or with text that is not understood, is compared as one block on both sides, `diff` and `record` warn with the code `PHOENIX-DHIS-006` on the error output (eight languages) and the recorded operation says so.
 - A zizmor check of the GitHub workflows runs on every pull request and push that changes them; it is advice, only findings of high severity or above fail the run.
 
 ## [0.1.0] - The flow between the five traceability programs
