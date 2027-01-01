@@ -52,7 +52,7 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Area | Stato | Cosa significa qui |
 |---|---|---|
 | Controlli del repository | 🟡 | Il controllo del repository, quello delle immagini e i 68 test della base girano nella CI e passano. |
-| Test | 🟡 | I 110 test del codice Rust e i 68 della base passano su un computer. Usano solo dati prodotti dai test stessi. Includono una simulazione a seme fisso dello strumento di progetto che produce le operazioni, con guasti iniettati e ripristino. |
+| Test | 🟡 | I 115 test del codice Rust e i 68 della base passano su un computer. Usano solo dati prodotti dai test stessi. Includono una simulazione a seme fisso dello strumento di progetto che produce le operazioni, con guasti iniettati e ripristino. |
 | Hardware reale | 🟠 | Non eseguito su nessuna macchina né scheda: nulla qui è stato provato su hardware. |
 | Funzione pianificata | 🟠 | Scritto: operazioni con l'identità dell'oggetto, la catena di hash, gli stati con nome, la segnalazione dei riferimenti a oggetti cancellati, le operazioni ricavate da due revisioni salvate di un progetto reale, il confronto di due cronologie e di due stati con nome, la ricerca della prima operazione difettosa e una serializzazione che dà gli stessi byte per lo stesso contenuto. Non scritto: il confronto per significato di programmi diversi da PHOENIX-CAD e PHOENIX-PCB e il collegamento con la differenza visiva. |
 | Requisiti | 🟠 | Dei 29 requisiti, 22 sono implementati, 6 a livello di prototipo e 1 pianificato; nessuno è validato e i file di progetto reali dei test sono stati scritti dai programmi dai propri esempi. |
@@ -92,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Test
 
-Il codice ha 110 test (`cargo test`) e la base ne ha 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); tutti passano su un computer. La CI esegue il controllo del repository, quello delle immagini, i test della base e, per il codice Rust, il controllo del formato, clippy con gli avvisi trattati come errori e i test su Linux e Windows.
+Il codice ha 115 test (`cargo test`) e la base ne ha 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); tutti passano su un computer. La CI esegue il controllo del repository, quello delle immagini, i test della base e, per il codice Rust, il controllo del formato, clippy con gli avvisi trattati come errori e i test su Linux e Windows.
 
 ## 🏗️ Compilazione e rilascio
 

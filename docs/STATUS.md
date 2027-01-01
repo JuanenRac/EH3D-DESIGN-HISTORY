@@ -21,6 +21,6 @@ The official state of each capability is in `REQUIREMENTS.md`. The register has 
 
 ## Known technical debt and omitted tests
 
-* 110 tests of the Rust code (nine of them keep this register true) and the 68 of the base (65 of them test the shared tools of the base); the Rust tests build their own histories, and the revision tests read project files written by PHOENIX-CAD (format versions 1, 2, 7 and 8 of its mechanical design); `tests/flow.rs` checks the step of this program in the example flow (`SUITE_FLOW.md`).
+* 115 tests of the Rust code (nine of them keep this register true) and the 68 of the base (65 of them test the shared tools of the base); the Rust tests build their own histories, and the revision tests read project files written by PHOENIX-CAD (format versions 1, 2, 7 and 8 of its mechanical design); `tests/flow.rs` checks the step of this program in the example flow (`SUITE_FLOW.md`).
 * Nine of the tests run the simulation: the five faults that can be injected (a changed operation, a missing one, a state that points nowhere, a use after deletion, an operation without a kind), the recovery to the last clean operation and the search by halving over a long history. What is pending is a design tool that writes its operations.
 * `cargo deny` is not run yet.

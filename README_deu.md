@@ -52,7 +52,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Prüfung der Bilder und die 68 Tests der Basis laufen in der CI und bestehen. |
-| Tests | 🟡 | Die 110 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen. Dazu gehört eine Simulation mit festem Seed für das Entwurfswerkzeug, das die Operationen erzeugt, mit eingespeisten Fehlern und Wiederherstellung. |
+| Tests | 🟡 | Die 115 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen. Dazu gehört eine Simulation mit festem Seed für das Entwurfswerkzeug, das die Operationen erzeugt, mit eingespeisten Fehlern und Wiederherstellung. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
 | Geplante Funktion | 🟠 | Geschrieben: Operationen mit Objektidentität, die Hash-Kette, benannte Zustände, die Meldung von Verweisen auf gelöschte Objekte, die aus zwei gespeicherten Revisionen eines echten Projekts abgeleiteten Operationen, der Vergleich zweier Historien und zweier benannter Stände, die Suche nach der ersten fehlerhaften Operation und eine Serialisierung, die für denselben Inhalt dieselben Bytes liefert. Nicht geschrieben: der inhaltliche Vergleich anderer Programme als PHOENIX-CAD und PHOENIX-PCB und die Verbindung zur visuellen Differenz. |
 | Anforderungen | 🟠 | Von den 29 Anforderungen sind 22 umgesetzt, 6 im Prototyp und 1 geplant; keine ist validiert, und die echten Projektdateien der Tests haben die Programme aus ihren eigenen Beispielen geschrieben. |
@@ -92,7 +92,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Der Code hat 110 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
+Der Code hat 115 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
 
 ## 🏗️ Build und Veröffentlichung
 

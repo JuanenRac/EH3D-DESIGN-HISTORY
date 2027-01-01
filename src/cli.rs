@@ -181,6 +181,14 @@ fn warn_unread(err: &mut dyn Write, lang: Lang, path: &str, revision: &Revision)
     }
 }
 
+/// One warning for each branch whose record differs: it is not compared field by field and no operation tells it.
+fn warn_records(err: &mut dyn Write, lang: Lang, before: &Revision, after: &Revision) {
+    for branch in revision::records_that_differ(before, after) {
+        let text = fill(lang.pick(&texts::W_RECORD), &[branch]);
+        let _ = writeln!(err, "{}", one_line(&text));
+    }
+}
+
 fn dispatch(
     lang: Lang,
     mut args: Vec<String>,
@@ -194,7 +202,11 @@ fn dispatch(
     let history_file = take_value(&mut args, "--history")?;
     let name = take_value(&mut args, "--name")?;
     let output = take_value(&mut args, "--out")?;
+    let expected = take_value(&mut args, "--expect-last")?;
     refuse_unknown(&args)?;
+    if expected.is_some() && args.first().map(String::as_str) != Some("check") {
+        return Err(Stop::Usage);
+    }
     let records = args.first().map(String::as_str) == Some("record");
     if !records && (history_file.is_some() || name.is_some() || output.is_some()) {
         return Err(Stop::Usage);
@@ -207,7 +219,8 @@ fn dispatch(
     match rest.as_slice() {
         ["check", file] => {
             let history = load(file)?;
-            let findings = history.check(&config);
+            let mut findings = history.check(&config);
+            findings.extend(expected.as_deref().and_then(|h| history.check_last(h)));
             for f in &findings {
                 let place = match f.index {
                     Some(i) if f.seq != i as u64 + 1 => {
@@ -274,6 +287,7 @@ fn dispatch(
             );
             warn_unread(err, lang, before, &a);
             warn_unread(err, lang, after, &b);
+            warn_records(err, lang, &a, &b);
             let list = revision::changes(&a, &b, &config);
             print_changes(out, lang, &list, &config);
             Ok(if list.is_empty() { 0 } else { 1 })
@@ -289,6 +303,7 @@ fn dispatch(
             );
             warn_unread(err, lang, before, &a);
             warn_unread(err, lang, after, &b);
+            warn_records(err, lang, &a, &b);
             let list = revision::changes(&a, &b, &config);
             history.record(&list, name.as_deref(), &config)?;
             let text = history.to_json()?;
