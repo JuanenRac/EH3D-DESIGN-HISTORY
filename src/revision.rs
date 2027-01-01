@@ -35,8 +35,6 @@ use std::path::Path;
 
 /// The name of the project file of PHOENIX-CAD inside its branch.
 const CAD_PROJECT: &str = "project.phoenixproj";
-/// The most bytes of the audit log that are read.
-const MAX_AUDIT: u64 = 16 * 1024 * 1024;
 /// The longest text of an unknown domain kept as it is; a longer one, or one that is not text, is kept as its SHA-256.
 const MAX_PLAIN: usize = 200;
 /// The versions of the text of the mechanical design that are read object by object.
@@ -65,6 +63,8 @@ pub struct Revision {
     pub log: Vec<String>,
     /// The mechanical design of each branch that has one.
     pub mechanical: BTreeMap<String, Mechanical>,
+    /// The record of each branch without its content hash (program version, dependencies, seal and signature).
+    pub records: BTreeMap<String, String>,
 }
 
 /// What is known of the mechanical design of a branch besides its objects.
@@ -74,6 +74,8 @@ pub struct Mechanical {
     pub block: String,
     /// Why it was not read object by object; `None` when it was.
     pub unread: Option<Unread>,
+    /// The identities of the steps in the order of the file; empty when it was not read object by object.
+    pub steps: Vec<String>,
 }
 
 /// Why a mechanical design was not read object by object.
@@ -158,13 +160,18 @@ fn mechanical_version(data: &[u8]) -> Option<u32> {
 }
 
 /// The objects of the domain `mechanical`. Nothing is added to `out` when the whole text cannot be read object by object.
-fn mechanical(branch: &str, data: &[u8], out: &mut BTreeMap<String, Object>) -> Result<(), Unread> {
+fn mechanical(
+    branch: &str,
+    data: &[u8],
+    out: &mut BTreeMap<String, Object>,
+) -> Result<Vec<String>, Unread> {
     let version = mechanical_version(data).ok_or(Unread::Text)?;
     if !MECHANICAL_VERSIONS.contains(&version) {
         return Err(Unread::Version(version));
     }
     let text = std::str::from_utf8(data).map_err(|_| Unread::Text)?;
     let mut found = BTreeMap::new();
+    let mut steps = Vec::new();
     let mut section = "";
     for line in text.lines().skip(1) {
         if line.starts_with('[') && line.ends_with(']') {
@@ -198,6 +205,7 @@ fn mechanical(branch: &str, data: &[u8], out: &mut BTreeMap<String, Object>) -> 
                     Some(id) if looks_like_id(id) => (*id).to_string(),
                     _ => format!("{op}:{name}"),
                 };
+                steps.push(id.clone());
                 put(
                     &mut found,
                     format!("{branch}/step:{id}"),
@@ -221,7 +229,7 @@ fn mechanical(branch: &str, data: &[u8], out: &mut BTreeMap<String, Object>) -> 
         }
     }
     out.append(&mut found);
-    Ok(())
+    Ok(steps)
 }
 
 /// The files of the board branch that are compared object by object, with the part of the model each one holds.
@@ -308,10 +316,12 @@ pub fn cad_objects(
         };
         let mut label = format!("domain {name}");
         if *name == "mechanical" {
-            let unread = mechanical(branch, data, out).err();
+            let read = mechanical(branch, data, out);
+            let unread = read.as_ref().err().copied();
             design = Some(Mechanical {
                 block: value.clone(),
                 unread,
+                steps: read.unwrap_or_default(),
             });
             if unread.is_none() {
                 continue;
@@ -358,6 +368,62 @@ fn read_bytes(path: &Path, limit: u64) -> Result<Vec<u8>, HistoryError> {
     Ok(out)
 }
 
+/// A record of a branch without its content hash, which the files already tell.
+fn record_text<T: serde::Serialize>(record: &T) -> Option<String> {
+    let mut value = serde_json::to_value(record).ok()?;
+    value.as_object_mut()?.remove("content_hash");
+    Some(value.to_string())
+}
+
+/// The branches that both revisions have and whose records differ besides the content hash.
+pub fn records_that_differ<'a>(before: &Revision, after: &'a Revision) -> Vec<&'a str> {
+    after
+        .records
+        .iter()
+        .filter(|(branch, record)| {
+            before
+                .records
+                .get(*branch)
+                .is_some_and(|old| old != *record)
+        })
+        .map(|(branch, _)| branch.as_str())
+        .collect()
+}
+
+/// One operation for each design whose steps kept in both revisions are now in another order.
+fn step_order_changes(before: &Revision, after: &Revision) -> Vec<Change> {
+    let mut out = Vec::new();
+    for (branch, new) in &after.mechanical {
+        let Some(old) = before.mechanical.get(branch) else {
+            continue;
+        };
+        let now: std::collections::BTreeSet<&str> = new.steps.iter().map(String::as_str).collect();
+        let was: std::collections::BTreeSet<&str> = old.steps.iter().map(String::as_str).collect();
+        let first: Vec<&str> = old
+            .steps
+            .iter()
+            .map(String::as_str)
+            .filter(|id| now.contains(id))
+            .collect();
+        let second: Vec<&str> = new
+            .steps
+            .iter()
+            .map(String::as_str)
+            .filter(|id| was.contains(id))
+            .collect();
+        if first != second {
+            out.push(Change {
+                kind: CHANGED_KIND.into(),
+                object: format!("{branch}/step-order"),
+                summary: "changed the order of the steps".into(),
+                before: Some(first.join(" ")),
+                after: Some(second.join(" ")),
+            });
+        }
+    }
+    out
+}
+
 fn read_suite(path: &Path, config: &Config) -> Result<Revision, HistoryError> {
     let meta = std::fs::metadata(path).map_err(|e| io(path, e))?;
     if !meta.is_file() {
@@ -379,6 +445,9 @@ fn read_suite(path: &Path, config: &Config) -> Result<Revision, HistoryError> {
             format!("branch {id}"),
             program,
         );
+        if let Some(text) = branch.record.as_ref().and_then(record_text) {
+            out.records.insert(id.clone(), text);
+        }
         if branch.is_encrypted() {
             put(
                 &mut out.objects,
@@ -427,7 +496,7 @@ fn read_suite(path: &Path, config: &Config) -> Result<Revision, HistoryError> {
         let mut container =
             Container::open_path(path, &options.spec).map_err(|e| project_error(path, e))?;
         let bytes = container
-            .read_limited(eh3d_project::AUDIT_LOG, MAX_AUDIT)
+            .read_limited(eh3d_project::AUDIT_LOG, config.max_audit_bytes)
             .map_err(|e| project_error(path, e))?;
         out.log = String::from_utf8_lossy(&bytes)
             .lines()
@@ -584,6 +653,7 @@ pub fn changes(before: &Revision, after: &Revision, config: &Config) -> Vec<Chan
         }
     }
     created.append(&mut changed);
+    created.append(&mut step_order_changes(before, after));
     created.append(&mut program_changes(before, after));
     created.append(&mut deleted);
     created

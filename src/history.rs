@@ -335,6 +335,21 @@ impl History {
         out
     }
 
+    /// A finding when the last operation is not the one with the hash that was noted down: the chain alone cannot show that its end was cut
+    /// off or that it was built again.
+    pub fn check_last(&self, expected: &str) -> Option<Finding> {
+        let last = self.entries.last().map_or("", |e| e.hash.as_str());
+        (last != expected).then(|| {
+            Finding::new(
+                Code::BrokenChain,
+                0,
+                None,
+                &texts::F_LAST,
+                vec![expected.to_string()],
+            )
+        })
+    }
+
     /// Add the operations of a list of changes and, when a name is given, name the state the design is at after them. Nothing is added when the
     /// history has findings, when the name is empty or already used, or when the history would hold more operations than the settings allow.
     pub fn record(
@@ -348,7 +363,9 @@ impl History {
         }
         if let Some(name) = name {
             let nothing = self.entries.is_empty() && changes.is_empty();
-            if name.trim().is_empty() || self.states.contains_key(name) || nothing {
+            // a name of digits only would hide the operation of that number
+            let number = name.chars().all(|c| c.is_ascii_digit());
+            if name.trim().is_empty() || number || self.states.contains_key(name) || nothing {
                 return Err(HistoryError::State(name.to_string()));
             }
         }

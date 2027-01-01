@@ -6,6 +6,11 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- Two steps of a design in another order are a difference (`cad/step-order`); they were reported as no difference.
+- A record of a branch that differs (program version, dependencies, seal or signature) is warned about by `diff` and `record`.
+- `check --expect-last HASH` shows a history whose last operations were cut off or whose chain was built again, and the documents say what a clean chain does not prove.
+- A state name made only of digits is refused: it hid the operation of that number.
+- The most bytes of the audit log of a project that are read is the setting `max_audit_bytes`.
 - A change of documents only runs the tests, because they read those documents.
 
 - **Newer enclosure designs are compared object by object:** `diff` and `record` read the mechanical design of PHOENIX-CAD in its format versions 1 to 8, so a design with extrusions, patterns, parts, turned bodies, number variables or outlines lists the steps that changed instead of one block, and adding the first extrusion no longer tells every step as removed.

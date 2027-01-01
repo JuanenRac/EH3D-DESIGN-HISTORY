@@ -15,6 +15,8 @@ pub struct Config {
     pub max_file_bytes: u64,
     /// The most operations a history may hold.
     pub max_entries: usize,
+    /// The most bytes of the audit log of a project that are read.
+    pub max_audit_bytes: u64,
     /// The kind of operation that deletes an object (a reference to the object after it is reported).
     pub delete_kind: String,
     /// The kind of operation that creates an object (it makes a deleted identity valid again).
@@ -26,6 +28,7 @@ impl Default for Config {
         Config {
             max_file_bytes: 64 * 1024 * 1024,
             max_entries: 1_000_000,
+            max_audit_bytes: 16 * 1024 * 1024,
             delete_kind: "object-deleted".into(),
             create_kind: "object-created".into(),
         }
@@ -78,6 +81,13 @@ impl Config {
                         return Err(bad());
                     }
                     config.max_entries = n;
+                }
+                "max_audit_bytes" => {
+                    let n: u64 = value.parse().map_err(|_| bad())?;
+                    if n == 0 {
+                        return Err(bad());
+                    }
+                    config.max_audit_bytes = n;
                 }
                 "delete_kind" => {
                     if !kind_name(value) {

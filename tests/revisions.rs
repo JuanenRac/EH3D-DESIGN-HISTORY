@@ -10,7 +10,7 @@
 use eh3d_design_history::cli::{run, run_in};
 use eh3d_design_history::config::Config;
 use eh3d_design_history::history::{History, How};
-use eh3d_design_history::revision::{changes, read};
+use eh3d_design_history::revision::{changes, read, records_that_differ};
 use eh3d_design_history::texts::Lang;
 use std::path::PathBuf;
 
@@ -396,4 +396,96 @@ fn a_design_that_cannot_be_read_by_objects_is_one_block_and_is_told() {
         messages.insert(err);
     }
     assert_eq!(messages.len(), 8, "{messages:?}");
+}
+
+#[test]
+fn two_steps_in_another_order_are_a_difference() {
+    let work = tempfile::tempdir().unwrap();
+    let swapped = rewritten(
+        work.path(),
+        "swapped.phoenixproj",
+        "box-v2.phoenixproj",
+        |m| {
+            let mut lines: Vec<&str> = m.split('\n').collect();
+            let at: Vec<usize> = lines
+                .iter()
+                .enumerate()
+                .filter(|(_, l)| l.starts_with("step "))
+                .map(|(i, _)| i)
+                .collect();
+            lines.swap(at[0], at[1]);
+            lines.join("\n")
+        },
+    );
+    assert_eq!(
+        made(&data("box-v2.phoenixproj"), &swapped),
+        [("object-changed".to_string(), "cad/step-order".to_string())]
+    );
+}
+
+#[test]
+fn a_known_last_hash_shows_a_history_whose_end_was_cut_off() {
+    let work = tempfile::tempdir().unwrap();
+    let mut history = History::default();
+    history
+        .append("create", "r1", "a rule", None, None)
+        .unwrap();
+    let cut = history.to_json().unwrap();
+    history.append("change", "r1", "wider", None, None).unwrap();
+    let last = history.entries[1].hash.clone();
+    let (whole, short) = (work.path().join("a.json"), work.path().join("b.json"));
+    std::fs::write(&whole, history.to_json().unwrap()).unwrap();
+    std::fs::write(&short, cut).unwrap();
+    let (whole, short) = (whole.to_str().unwrap(), short.to_str().unwrap());
+    assert_eq!(call(&["check", whole, "--expect-last", &last]).0, 0);
+    assert_eq!(call(&["check", short]).0, 0);
+    let (code, text, _) = call(&["check", short, "--expect-last", &last]);
+    assert_eq!(code, 1, "{text}");
+    assert!(text.contains(&last), "{text}");
+    assert_eq!(call(&["log", short, "--expect-last", &last]).0, 2);
+}
+
+#[test]
+fn a_state_name_of_digits_is_refused() {
+    let work = tempfile::tempdir().unwrap();
+    let out = work.path().join("h.json");
+    let (code, _, err) = call(&[
+        "record",
+        "-",
+        &data("box-r1.eh3d"),
+        "--name",
+        "5",
+        "--out",
+        out.to_str().unwrap(),
+    ]);
+    assert_eq!(code, 2, "{err}");
+    assert!(!out.exists());
+}
+
+#[test]
+fn the_limit_of_the_log_of_a_project_is_a_setting() {
+    let work = tempfile::tempdir().unwrap();
+    let cfg = work.path().join("c.cfg");
+    std::fs::write(&cfg, "max_audit_bytes = 1\n").unwrap();
+    let r2 = data("box-r2.eh3d");
+    assert_eq!(call(&["diff", &r2, &r2]).0, 0);
+    let (code, _, err) = call(&["--config", cfg.to_str().unwrap(), "diff", &r2, &r2]);
+    assert_eq!(code, 2, "{err}");
+}
+
+#[test]
+fn a_record_of_a_branch_that_differs_is_told_apart_from_its_files() {
+    let config = Config::default();
+    let first = read(&data("board.eh3d"), &config).unwrap();
+    let record = &first.records["cad"];
+    assert!(record.contains("depends"), "{record}");
+    assert!(!record.contains("content_hash"), "{record}");
+    let mut signed = first.clone();
+    signed
+        .records
+        .insert("cad".into(), format!("{record} signed"));
+    assert_eq!(records_that_differ(&first, &signed), ["cad"]);
+    assert!(records_that_differ(&first, &first).is_empty());
+    let (r1, r2) = (data("box-r1.eh3d"), data("box-r2.eh3d"));
+    assert_eq!(call(&["diff", &r1, &r2]).2, "");
 }

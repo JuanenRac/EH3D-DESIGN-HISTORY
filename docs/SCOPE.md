@@ -33,6 +33,6 @@ The semantic history of a design: what changed (a component moved, a net modifie
 
 ## What it never decides
 
-Whether a change to a design is right, and the limits, the interlocks and the emergency stop of any machine, belong to the person who designs and to the machine. A clean history shows that the chain was not altered; it does not show that the design is good. Nothing here starts motion.
+Whether a change to a design is right, and the limits, the interlocks and the emergency stop of any machine, belong to the person who designs and to the machine. A clean history shows that no operation was altered or removed in the middle of the chain; it does not show that the last operations were not cut off or that the whole chain was not built again, because there is no signature: note the last hash down and compare it with `check --expect-last HASH`. It does not show that the design is good either. Nothing here starts motion.
 
 The requirements of the program, with the state of each and the test that shows it, are in `REQUIREMENTS.md`; the state in a paragraph is in `STATUS.md`.
