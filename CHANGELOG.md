@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.1] - Newer enclosure designs and cut histories
+
+**Comparison:** mechanical designs of PHOENIX-CAD are compared object by object in more format versions, and what cannot be compared is told.
+
+**History:** a changed order of steps is a difference, and `check --expect-last` shows a history that was cut or built again.
+
 ### Fixed
 
 - Two steps of a design in another order are a difference (`cad/step-order`); they were reported as no difference.
